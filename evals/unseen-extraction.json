@@ -1,0 +1,75 @@
+[
+  {
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-hapi/a187a4f0f74ad5af9d1a1575d8da2aba194a19eb/README.md",
+    "steps": {
+      "hapi-moved": [
+        "hapi"
+      ],
+      "boom-moved": [
+        "boom"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
+    "steps": {
+      "istanbul-unmaintained": [
+        "istanbul"
+      ],
+      "browserify-command": [
+        "browserify"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tdd/bf334026ec3226242ab4598a09bcf09402387c44/README.md",
+    "steps": {
+      "qunitjs-renamed": [
+        "qunitjs"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-json-web-tokens/3fa793afd1fdf4d51ce9cd8f65bb9e7a9cd14861/README.md",
+    "steps": {
+      "level-function": [
+        "level"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/microsoft/TypeScript-React-Starter/19c71f2c6a2b874b1b2bb28a8526b19185b8eece/README.md",
+    "steps": {
+      "enzyme-adapter": [
+        "enzyme-adapter-react-16"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/mongoose/index.md",
+    "steps": {
+      "mongoose-connect": [
+        "mongoose.connect"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/forms/index.md",
+    "steps": {
+      "validator-body": [
+        "express-validator"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/skeleton_website/index.md",
+    "steps": {
+      "morgan-format": [
+        "morgan"
+      ],
+      "http-errors-status": [
+        "http-errors"
+      ]
+    }
+  }
+]

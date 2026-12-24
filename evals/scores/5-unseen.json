@@ -1,0 +1,23 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-22",
+ "note": "first run on steps never used before",
+ "accepted": 9,
+ "total": 13,
+ "false_alerts": [],
+ "verdicts": {
+  "hapi-moved": "works",
+  "boom-moved": "discouraged",
+  "istanbul-unmaintained": "discouraged",
+  "qunitjs-renamed": "unverifiable",
+  "level-function": "unverifiable",
+  "enzyme-adapter": "broken",
+  "mongoose-connect": "works",
+  "validator-body": "unverifiable",
+  "morgan-format": "works",
+  "http-errors-status": "works",
+  "browserify-command": "works",
+  "tap-spec-status": "unverifiable",
+  "favourite-reporter": "unverifiable"
+ }
+}

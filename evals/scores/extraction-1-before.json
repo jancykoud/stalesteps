@@ -1,0 +1,65 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-23",
+ "note": "before: at most 10 steps checked",
+ "cases": {
+  "total": 25,
+  "found": 10,
+  "missed": [
+   "react-dom-render",
+   "eslintrc-file",
+   "thunk-default-import",
+   "fetch-mock-restore",
+   "redux-create-store",
+   "redux-mock-store",
+   "react-redux-connect",
+   "immutable-from-js",
+   "redux-actions-create",
+   "babel-preset-es2015",
+   "express-static",
+   "compression",
+   "common-tags-html",
+   "browser-router",
+   "static-router"
+  ],
+  "empty_claims": [
+   "The immutable package must be installed at version 4.0.0-rc.2.",
+   "The redux and redux-actions packages must be installed.",
+   "The react-redux package must be installed.",
+   "The isomorphic-fetch package must be installed.",
+   "The redux-thunk package must be installed.",
+   "The redux-mock-store and fetch-mock packages must be installed as dev dependencies.",
+   "The `react` and `react-dom` packages must be installed as dependencies, and the `createRoot` API (introduced in React 18) is required for `ReactDOM.createRoot`.",
+   "The `rimraf` package must be installed to perform cross-platform file deletion via the command line.",
+   "The `cross-env` package must be installed to set environment variables in a cross-platform compatible way.",
+   "The `express` and `compression` packages must be installed as dependencies for the web server.",
+   "The `nodemon` package must be installed as a development dependency.",
+   "The `pm2` package must be installed as a development dependency.",
+   "The project uses the `tape` test runner, which must be installed as a devDependency to execute the test files."
+  ],
+  "invented": 1
+ },
+ "unseen": {
+  "total": 11,
+  "found": 8,
+  "missed": [
+   "level-function",
+   "morgan-format",
+   "http-errors-status"
+  ],
+  "empty_claims": [
+   "The `live-server` package is a third-party dependency that must be installed via `npm`.",
+   "The `jsdoc` package is a third-party dependency that must be installed via `npm`.",
+   "The `npm` package manager must be installed to run these commands.",
+   "The `qunit-tap` package must be installed via `npm`.",
+   "The `qunitjs` package must be installed via `npm`.",
+   "The mongoose package must be installed as a dependency in package.json.",
+   "The mongoose package must be imported as an ES module.",
+   "The package http-errors must be installed as a dependency.",
+   "The package express must be installed as a dependency.",
+   "The package morgan must be installed as a dependency.",
+   "The package pug must be installed as a dependency."
+  ],
+  "invented": 0
+ }
+}

@@ -1,0 +1,40 @@
+[project]
+name = "stalesteps"
+version = "0.1.0"
+description = "Finds the steps of a tutorial that no longer work, with verified proof for each one."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "fi-instrumentation-otel>=1.5.2",
+    "httpx>=0.27",
+    "opentelemetry-api>=1.29",
+    "pydantic>=2.7",
+    "trafilatura>=2.4.0",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+stalesteps = "stalesteps.cli:main"
+stalesteps-web = "stalesteps.web.main:main"
+stalesteps-eval = "stalesteps.evaluate:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stalesteps"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls the real npm registry"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

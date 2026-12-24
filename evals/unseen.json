@@ -1,0 +1,327 @@
+[
+  {
+    "id": "hapi-moved",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-hapi/a187a4f0f74ad5af9d1a1575d8da2aba194a19eb/README.md",
+    "instruction": {
+      "quote": "npm init -y && npm install hapi --save",
+      "claim": "hapi is a maintained package."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "hapi",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "This version contains severe security issues and defects and should not be used!",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "hapi": "18.1.0"
+    }
+  },
+  {
+    "id": "boom-moved",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-hapi/a187a4f0f74ad5af9d1a1575d8da2aba194a19eb/README.md",
+    "instruction": {
+      "quote": "npm install boom --save",
+      "claim": "boom is a maintained package."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "boom",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "This module has moved and is now available at @hapi/boom.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "boom": "7.3.0"
+    }
+  },
+  {
+    "id": "istanbul-unmaintained",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
+    "instruction": {
+      "quote": "npm install istanbul -D",
+      "claim": "istanbul is a maintained package."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "istanbul",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "This module is no longer maintained",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "istanbul": "0.4.5"
+    }
+  },
+  {
+    "id": "qunitjs-renamed",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tdd/bf334026ec3226242ab4598a09bcf09402387c44/README.md",
+    "instruction": {
+      "quote": "var QUnit = require('qunitjs')",
+      "claim": "qunitjs is the package that provides the current QUnit."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "qunitjs",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "2.4.1 is the last version where QUnit will be published as 'qunitjs'.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "qunitjs": "2.4.1"
+    }
+  },
+  {
+    "id": "level-function",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-json-web-tokens/3fa793afd1fdf4d51ce9cd8f65bb9e7a9cd14861/README.md",
+    "instruction": {
+      "quote": "var db = require('level');",
+      "claim": "The latest level package exports a function that opens a database."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "level",
+      "files": [
+        "UPGRADING.md"
+      ],
+      "terms": [
+        "previously"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "We started using classes, which means using `new` is now required.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "level": "10.0.0"
+    }
+  },
+  {
+    "id": "enzyme-adapter",
+    "tutorial": "https://raw.githubusercontent.com/microsoft/TypeScript-React-Starter/19c71f2c6a2b874b1b2bb28a8526b19185b8eece/README.md",
+    "instruction": {
+      "quote": "import * as Adapter from 'enzyme-adapter-react-16';",
+      "claim": "enzyme-adapter-react-16 works with the latest React."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "enzyme-adapter-react-16",
+      "files": [
+        "package.json"
+      ],
+      "terms": [
+        "\"react\":"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "\"react\": \"^16.0.0-0\"",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "enzyme-adapter-react-16": "1.15.8"
+    }
+  },
+  {
+    "id": "mongoose-connect",
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/mongoose/index.md",
+    "instruction": {
+      "quote": "await mongoose.connect(mongoDB);",
+      "claim": "The latest mongoose has a connect function that can be awaited."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "mongoose",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "mongoose.connect("
+      ]
+    },
+    "expected": "works",
+    "evidence": "await mongoose.connect('mongodb://127.0.0.1/my_database');",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "mongoose": "9.13.6"
+    }
+  },
+  {
+    "id": "validator-body",
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/forms/index.md",
+    "instruction": {
+      "quote": "import { body, validationResult } from \"express-validator\";",
+      "claim": "The latest express-validator exports body."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "express-validator",
+      "files": [
+        "lib/middlewares/*.d.ts"
+      ],
+      "terms": [
+        "const body"
+      ]
+    },
+    "expected": "works",
+    "evidence": "export declare const body:",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "express-validator": "7.3.2"
+    }
+  },
+  {
+    "id": "morgan-format",
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/skeleton_website/index.md",
+    "instruction": {
+      "quote": "app.use(logger(\"dev\"));",
+      "claim": "The latest morgan can be called with the name of a format."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "morgan",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "morgan('tiny')"
+      ]
+    },
+    "expected": "works",
+    "evidence": "morgan('tiny')",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "morgan": "1.12.1"
+    }
+  },
+  {
+    "id": "http-errors-status",
+    "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/skeleton_website/index.md",
+    "instruction": {
+      "quote": "next(createError(404));",
+      "claim": "The latest http-errors creates an error from a status code."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "http-errors",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "createError("
+      ]
+    },
+    "expected": "works",
+    "evidence": "createError(404, 'This video does not exist!')",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "http-errors": "2.0.1"
+    }
+  },
+  {
+    "id": "browserify-command",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
+    "instruction": {
+      "quote": "npm install browserify -D",
+      "claim": "The latest browserify provides a browserify command."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "browserify",
+      "files": [
+        "readme.markdown"
+      ],
+      "terms": [
+        "browserify main.js"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Now just use the `browserify` command to build a bundle",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "browserify": "17.0.1"
+    }
+  },
+  {
+    "id": "tap-spec-status",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
+    "instruction": {
+      "quote": "npm install tap-spec --save-dev",
+      "claim": "tap-spec is still maintained."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "tap-spec",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "tap-spec"
+      ]
+    },
+    "expected": "unverifiable",
+    "evidence": null,
+    "also_accepted": [],
+    "note": "Last release in 2018, but the project never says that it stopped.",
+    "pins": {
+      "tap-spec": "5.0.0"
+    }
+  },
+  {
+    "id": "favourite-reporter",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
+    "instruction": {
+      "quote": "Our _favourite_ of these reporters is",
+      "claim": "tap-spec is the best reporter for tape."
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "tap-spec",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "tap-spec"
+      ]
+    },
+    "expected": "unverifiable",
+    "evidence": null,
+    "also_accepted": [],
+    "note": "An opinion.",
+    "pins": {
+      "tap-spec": "5.0.0"
+    }
+  }
+]

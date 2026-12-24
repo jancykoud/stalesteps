@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-24",
+ "total": 33,
+ "accepted": 29,
+ "false_alerts": [],
+ "missed_outdated": [
+  "eslintrc-file",
+  "fetch-mock-restore",
+  "commons-chunk-plugin"
+ ],
+ "wrong_severity": [],
+ "wrong_abstentions": [
+  "eslintrc-file",
+  "fetch-mock-restore",
+  "commons-chunk-plugin",
+  "socket-io-function"
+ ],
+ "should_have_abstained": [],
+ "model_failures": []
+}

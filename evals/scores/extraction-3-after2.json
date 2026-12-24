@@ -1,0 +1,27 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-23",
+ "note": "also method calls and deprecation",
+ "cases": {
+  "total": 25,
+  "found": 20,
+  "missed": [
+   "eslintrc-file",
+   "fetch-mock-restore",
+   "babel-preset-es2015",
+   "create-react-app",
+   "common-tags-html"
+  ],
+  "empty_claims": [],
+  "invented": 1
+ },
+ "unseen": {
+  "total": 11,
+  "found": 10,
+  "missed": [
+   "enzyme-adapter"
+  ],
+  "empty_claims": [],
+  "invented": 3
+ }
+}

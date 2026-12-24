@@ -1,0 +1,123 @@
+[
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/04-webpack-react-hmr.md",
+    "steps": {
+      "react-dom-render": [
+        "ReactDOM.render",
+        "react-dom has a render"
+      ],
+      "babel-core-6": [
+        "babel-core"
+      ],
+      "react-hot-loader": [
+        "react-hot-loader"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/02-babel-es6-eslint-flow-jest-husky.md",
+    "steps": {
+      "eslintrc-file": [
+        ".eslintrc"
+      ],
+      "babel-eslint": [
+        "babel-eslint"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
+    "steps": {
+      "thunk-default-import": [
+        "import thunkMiddleware"
+      ],
+      "fetch-mock-restore": [
+        "restore("
+      ],
+      "redux-create-store": [
+        "createStore"
+      ],
+      "redux-mock-store": [
+        "redux-mock-store"
+      ],
+      "react-redux-connect": [
+        "connect"
+      ],
+      "immutable-from-js": [
+        "immutable"
+      ],
+      "redux-actions-create": [
+        "createAction"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/petehunt/webpack-howto/dcd772bc5ff50c3f67e9c18b58077a5c4ea6ca4b/README.md",
+    "steps": {
+      "commons-chunk-plugin": [
+        "CommonsChunkPlugin"
+      ],
+      "babel-preset-es2015": [
+        "babel-preset-es2015"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/reactjs/legacy.reactjs.org/075d4170f2af03115d16507f1a61e5d3a5d78702/content/tutorial/tutorial.md",
+    "steps": {
+      "create-react-app": [
+        "create-react-app"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
+    "steps": {
+      "express-static": [
+        "express.static"
+      ],
+      "compression": [
+        "compression"
+      ],
+      "nodemon": [
+        "nodemon"
+      ],
+      "common-tags-html": [
+        "common-tags"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/06-react-router-ssr-helmet.md",
+    "steps": {
+      "browser-router": [
+        "BrowserRouter"
+      ],
+      "static-router": [
+        "StaticRouter"
+      ],
+      "helmet-default": [
+        "react-helmet"
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/07-socket-io.md",
+    "steps": {
+      "socket-io-function": [
+        "socketIO("
+      ]
+    }
+  },
+  {
+    "tutorial": "https://raw.githubusercontent.com/dwyl/javascript-todo-list-tutorial/fdb1aed7e6b50d1b0b67a35ad5cb1a523cab8b14/README.md",
+    "steps": {
+      "tape-require": [
+        "tape"
+      ],
+      "jsdom-global": [
+        "jsdom-global"
+      ]
+    }
+  }
+]
