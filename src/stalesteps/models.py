@@ -27,6 +27,8 @@ class Instruction(BaseModel):
 
     quote: str = Field(min_length=1)
     claim: str = Field(min_length=1)
+    # The npm package the step depends on, or "" when there is none.
+    package: str = ""
 
 
 class Origin(StrEnum):
@@ -49,6 +51,8 @@ class Lookup(BaseModel):
 
 # Where the npm source puts the name, version and deprecation notice of a package.
 REGISTRY_ENTRY = "npm registry entry"
+# Where it puts its own comparison of an import with everything the package exports.
+EXPORTS_CHECK = "exports checked by code"
 
 
 class Passage(BaseModel):
@@ -88,6 +92,8 @@ class Step(BaseModel):
 
     name: str
     detail: str
+    # The quote of the instruction being checked, since several are checked at the same time.
+    about: str | None = None
 
 
 class Report(BaseModel):

@@ -12,15 +12,17 @@ from stalesteps.llm import ChatModel
 from stalesteps.models import Passage, Tutorial
 
 ANSWERS = [
-    {"instructions": [{"quote": "call client.stream()", "claim": "It has a stream method"}]},
-    {"origin": "github", "project": "a/b", "files": ["f"], "terms": ["t"]},
+    {"instructions": [{"quote": "call client.stream()", "claim": "It streams", "package": "c"}]},
     {"verdict": "broken", "passage_index": 0, "quote": "The method was removed"},
 ]
 
 
 class OnePassage:
-    def search(self, lookup):
+    def evidence(self, instruction):
         return [Passage(text="The method was removed.", url="u", location="l", version="2")]
+
+    def overview(self, project):
+        return ""
 
 
 @pytest.fixture(scope="module")
@@ -46,7 +48,7 @@ def test_a_review_is_one_complete_trace(exporter):
 
     spans = exporter.get_finished_spans()
     kinds = sorted(span.attributes["gen_ai.span.kind"] for span in spans)
-    assert kinds == ["AGENT", "CHAIN", "GUARDRAIL", "LLM", "LLM", "LLM", "RETRIEVER"]
+    assert kinds == ["AGENT", "CHAIN", "GUARDRAIL", "LLM", "LLM", "RETRIEVER"]
     assert len({span.context.trace_id for span in spans}) == 1
     [call, *_] = [span for span in spans if span.name == "ask model"]
     assert call.attributes["gen_ai.usage.input_tokens"] == 7

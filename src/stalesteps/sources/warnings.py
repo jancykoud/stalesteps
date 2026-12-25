@@ -2,8 +2,6 @@
 
 import re
 
-from stalesteps.models import Instruction
-
 _COMMENT = re.compile(r"/\*\*.*?\*/", re.DOTALL)
 _WORD = re.compile(r"[A-Za-z_$][\w$]*")
 _README = re.compile(
@@ -11,13 +9,13 @@ _README = re.compile(
     r"|unmaintained|not maintained|obsolete|be replaced by|long-term stasis",
     re.IGNORECASE,
 )
+# Words of a changelog or an upgrade guide that announce a change.
+WARNS = re.compile(
+    r"deprecat|remov|no longer|legacy|obsolete|unmaintained|dropp|replaced|rename|moved to"
+    r"|now required|must now|not support|unsupported|breaking",
+    re.IGNORECASE,
+)
 _CONTEXT_LINES = 3
-
-
-def names_in(instruction: Instruction, project: str) -> set[str]:
-    """Return the names the step uses: words of both the quote and the claim, minus the package."""
-    shared = set(_WORD.findall(instruction.quote)) & set(_WORD.findall(instruction.claim))
-    return shared - set(_WORD.findall(project))
 
 
 def deprecated_names(types: str, path: str, names: set[str]):

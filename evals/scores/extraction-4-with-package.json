@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-25",
+ "note": "also names the package",
+ "cases": {
+  "total": 25,
+  "found": 20,
+  "missed": [
+   "react-dom-render",
+   "babel-core-6",
+   "eslintrc-file",
+   "fetch-mock-restore",
+   "babel-preset-es2015"
+  ],
+  "empty_claims": [],
+  "invented": 0
+ },
+ "unseen": {
+  "total": 11,
+  "found": 11,
+  "missed": [],
+  "empty_claims": [],
+  "invented": 3
+ }
+}

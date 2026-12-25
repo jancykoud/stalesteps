@@ -5,7 +5,6 @@ const NAMES: Record<string, string> = {
   limit: 'Limit reached',
   plan: 'Where to look',
   search: 'Source read',
-  warnings: 'Official warnings',
   verdict: 'Verdict',
   error: 'Problem',
 }
@@ -18,6 +17,7 @@ export function Steps({ steps, open }: { steps: Step[]; open: boolean }) {
         {steps.map((step, position) => (
           <li key={position}>
             <strong>{NAMES[step.name] ?? step.name}</strong> {describe(step)}
+            {step.about && <code>{step.about}</code>}
           </li>
         ))}
       </ol>

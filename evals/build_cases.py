@@ -42,12 +42,27 @@ MDN = (
 )
 
 
+# The npm package named in the claim, when the evidence is on GitHub.
+PACKAGES = {
+    "facebook/react": "react-dom",
+    "eslint/eslint": "eslint",
+    "wheresrhys/fetch-mock": "fetch-mock",
+    "webpack/webpack.js.org": "webpack",
+    "facebook/create-react-app": "create-react-app",
+    "vuejs/v3-migration-guide": "vue",
+}
+
+
 def case(id, tutorial, quote, claim, lookup, expected, evidence=None, also=(), note=""):
     origin, project, files, terms = lookup
     return {
         "id": id,
         "tutorial": tutorial,
-        "instruction": {"quote": quote, "claim": claim},
+        "instruction": {
+            "quote": quote,
+            "claim": claim,
+            "package": project if origin == "npm" else PACKAGES.get(project, ""),
+        },
         "lookup": {"origin": origin, "project": project, "files": files, "terms": terms},
         "expected": expected,
         "evidence": evidence,
@@ -504,6 +519,213 @@ UNSEEN = [
 ]
 
 
+# Steps from tutorials that were never used while the tool was built. Only socket.io was already
+# known. The answers were written before the first run, from what the packages ship and announce.
+JEST = f"{RAW}/jestjs/jest/v26.6.3/docs/TutorialReact.md"
+PRACTICAL = f"{RAW}/azat-co/practicalnode/master"
+MONGO = f"{RAW}/mongodb/node-mongodb-native/v3.6.0/README.md"
+VUE = f"{RAW}/vuejs/v2.vuejs.org/master/src/v2"
+GRAPHQL_NODE = f"{RAW}/howtographql/howtographql/master/content/backend/graphql-js"
+GRAPHQL = f"{RAW}/dwyl/learn-graphQL/master/README.md"
+LAMBDA = f"{RAW}/dwyl/learn-aws-lambda/main/README.md"
+ANGULAR = f"{RAW}/AngularClass/angular-starter/master/README.md"
+GULP = f"{RAW}/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/tutorials/Gulp.md"
+FORMIK = f"{RAW}/jaredpalmer/formik/main/docs/tutorial.md"
+WEBPACK_GUIDES = f"{RAW}/webpack/webpack.js.org/main/src/content/guides"
+
+FRESH = [
+    case(
+        "test-renderer",
+        JEST,
+        "yarn add --dev react-test-renderer",
+        "react-test-renderer is still maintained and recommended",
+        npm("react-test-renderer", ["deprecated"], ["README.md"]),
+        "discouraged",
+        "`react-test-renderer` is deprecated and no longer maintained.",
+        note="React's changelog: react-test-renderer logs a deprecation warning since React 19.",
+    ),
+    case(
+        "apollo-server",
+        f"{GRAPHQL_NODE}/1-getting-started.md",
+        "npm install apollo-server@^2 graphql@^14.6.0",
+        "apollo-server is still maintained and recommended",
+        npm("apollo-server", ["deprecated"]),
+        "discouraged",
+        "which are now end-of-life",
+    ),
+    case(
+        "mongodb-callback",
+        MONGO,
+        "MongoClient.connect(url, function(err, client) {",
+        "The connect method of the latest mongodb accepts a callback",
+        npm("mongodb", ["static connect"], ["mongodb.d.ts"]),
+        "broken",
+        "static connect(url: string, options?: MongoClientOptions): Promise<MongoClient>;",
+        note="Callbacks were removed in mongodb 5 (NODE-4522).",
+    ),
+    case(
+        "mongodb-client",
+        MONGO,
+        "const MongoClient = require('mongodb').MongoClient;",
+        "The latest mongodb exports MongoClient and does not deprecate it",
+        npm("mongodb", ["MongoClient"], ["lib/index.js"]),
+        "works",
+        'Object.defineProperty(exports, "MongoClient"',
+    ),
+    case(
+        "socket-io-listen",
+        f"{PRACTICAL}/chapter9/chapter9.md",
+        "const io = require('socket.io').listen(server)",
+        "The latest socket.io exports a listen function",
+        npm("socket.io", ["module.exports"], ["dist/index.js"]),
+        "broken",
+        "module.exports = (srv, opts) => new Server(srv, opts);",
+        note="dist/index.js exports a function without a listen property.",
+    ),
+    case(
+        "ws-server",
+        f"{PRACTICAL}/chapter9/chapter9.md",
+        "const WebSocketServer = require('ws').Server",
+        "The latest ws exports Server and does not deprecate it",
+        npm("ws", ["WebSocket.Server"], ["index.js"]),
+        "works",
+        "WebSocket.Server = WebSocketServer;",
+    ),
+    case(
+        "cookie-parser",
+        f"{PRACTICAL}/chapter6/chapter6.md",
+        "app.use(cookieParser())",
+        "The latest cookie-parser exports a function that creates a middleware",
+        npm("cookie-parser", ["cookieParser"], ["README.md"]),
+        "works",
+        "Create a new cookie parser middleware function",
+    ),
+    case(
+        "cookie-session",
+        f"{PRACTICAL}/chapter6/chapter6.md",
+        "app.use(cookieSession({secret: process.env.SESSION_SECRET}))",
+        "The latest cookie-session has a secret option and does not deprecate it",
+        npm("cookie-session", ["secret"], ["README.md"]),
+        "works",
+        "A string which will be used as single key if `keys` is not provided.",
+    ),
+    case(
+        "vue-filter",
+        f"{VUE}/guide/filters.md",
+        "Vue.filter('capitalize', function (value) {",
+        "The latest vue has a global Vue.filter method",
+        (
+            "github",
+            "vuejs/v3-migration-guide",
+            ["src/breaking-changes/filters.md"],
+            ["Filters are removed"],
+        ),
+        "broken",
+        "Filters are removed from Vue 3.0 and no longer supported",
+        note="Filters were removed in Vue 3.",
+    ),
+    case(
+        "rollup-replace",
+        f"{VUE}/guide/installation.md",
+        "const replace = require('rollup-plugin-replace')",
+        "rollup-plugin-replace is still maintained and recommended",
+        npm("rollup-plugin-replace", ["deprecated"]),
+        "discouraged",
+        "This version is no longer maintained.",
+    ),
+    case(
+        "graphiql-default",
+        GRAPHQL,
+        "import GraphiQL from 'graphiql';",
+        "The latest graphiql has a default export",
+        npm("graphiql", ["GraphiQL"], ["dist/index.d.ts"]),
+        "broken",
+        "export { GraphiQL, GraphiQLInterface",
+    ),
+    case(
+        "aws-sdk",
+        LAMBDA,
+        "npm install --prefix=~/lambdaNPM aws-sdk",
+        "aws-sdk is still maintained and recommended",
+        npm("aws-sdk", ["deprecated"]),
+        "discouraged",
+        "has reached end-of-support, and no longer receives updates.",
+    ),
+    case(
+        "protractor",
+        ANGULAR,
+        "npm install --global protractor",
+        "protractor is still maintained and recommended",
+        npm("protractor", ["deprecated"]),
+        "discouraged",
+        "Protractor is deprecated and will reach end-of-life by Summer 2023.",
+    ),
+    case(
+        "tslint",
+        ANGULAR,
+        "npm install --global tslint@4.5.1",
+        "tslint is still maintained and recommended",
+        npm("tslint", ["deprecated"]),
+        "discouraged",
+        "TSLint has been deprecated in favor of ESLint.",
+    ),
+    case(
+        "gulp-series",
+        GULP,
+        'gulp.task("default", gulp.series(gulp.parallel("copy-html"), bundle));',
+        "The latest gulp has series and parallel methods and does not deprecate them",
+        npm("gulp", ["gulp.series"], ["README.md"]),
+        "works",
+        "Specify if tasks run in series or parallel using `gulp.series` and `gulp.parallel`",
+    ),
+    case(
+        "fancy-log",
+        GULP,
+        'var fancy_log = require("fancy-log");',
+        "The latest fancy-log exports a log function",
+        npm("fancy-log", ["log(msg"], ["README.md"]),
+        "works",
+        "Logs the message as if you called `console.log`",
+    ),
+    case(
+        "formik-hook",
+        FORMIK,
+        "import { useFormik } from 'formik';",
+        "The latest formik exports useFormik and does not deprecate it",
+        npm("formik", ["exports.useFormik"], ["dist/formik.cjs.development.js"]),
+        "works",
+        "exports.useFormik = useFormik;",
+    ),
+    case(
+        "yup-import",
+        FORMIK,
+        "import * as Yup from 'yup';",
+        "The latest yup has named exports such as object and string",
+        npm("yup", ["object"], ["README.md"]),
+        "works",
+        "import { object, string, number, date, InferType } from 'yup';",
+    ),
+    case(
+        "workbox-generate",
+        f"{WEBPACK_GUIDES}/progressive-web-application.mdx",
+        "new WorkboxPlugin.GenerateSW({",
+        "The latest workbox-webpack-plugin has a GenerateSW class and does not deprecate it",
+        npm("workbox-webpack-plugin", ["GenerateSW"], ["build/index.js"]),
+        "works",
+        'Object.defineProperty(exports, "GenerateSW"',
+    ),
+    case(
+        "graphiql-popular",
+        GRAPHQL,
+        "This tool is able to demonstrate the full potential of transitioning",
+        "GraphiQL is the best tool to show the potential of GraphQL",
+        npm("graphiql", ["best"]),
+        "unverifiable",
+        note="An opinion.",
+    ),
+]
+
+
 # The wordings that show the agent found the step when it reads the whole tutorial. Opinions are
 # left out: the agent is told to skip them.
 WORDS = {
@@ -562,9 +784,10 @@ def write(name, items):
 
 if __name__ == "__main__":
     pins = json.loads((HERE / "pins.json").read_text("utf-8"))
-    for name, cases in {"cases": CASES, "unseen": UNSEEN}.items():
+    for name, cases in {"cases": CASES, "unseen": UNSEEN, "fresh": FRESH}.items():
         for item in cases:
             project = item["lookup"]["project"]
             item["pins"] = {project: pins[project]}
         write(name, cases)
-        write(f"{name}-extraction", extraction(cases))
+        if steps := extraction(cases):
+            write(f"{name}-extraction", steps)

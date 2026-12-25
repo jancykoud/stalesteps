@@ -47,8 +47,8 @@ class GitHubSource:
             raise SourceError(f"None of these files exist in {project}: {', '.join(lookup.files)}")
         return best(passages, lookup.terms)
 
-    def warnings(self, lookup: Lookup, instruction: Instruction) -> list[Passage]:
-        return []  # Only a package says which version of its types and README applies.
+    def evidence(self, instruction: Instruction) -> list[Passage]:
+        return []  # The npm source knows which repository a package comes from.
 
     def overview(self, project: str) -> str:
         # Listing a repository needs GitHub's API, which has a low limit without an account.

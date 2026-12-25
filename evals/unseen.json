@@ -4,7 +4,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-hapi/a187a4f0f74ad5af9d1a1575d8da2aba194a19eb/README.md",
     "instruction": {
       "quote": "npm init -y && npm install hapi --save",
-      "claim": "hapi is a maintained package."
+      "claim": "hapi is a maintained package.",
+      "package": "hapi"
     },
     "lookup": {
       "origin": "npm",
@@ -29,7 +30,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-hapi/a187a4f0f74ad5af9d1a1575d8da2aba194a19eb/README.md",
     "instruction": {
       "quote": "npm install boom --save",
-      "claim": "boom is a maintained package."
+      "claim": "boom is a maintained package.",
+      "package": "boom"
     },
     "lookup": {
       "origin": "npm",
@@ -54,7 +56,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
     "instruction": {
       "quote": "npm install istanbul -D",
-      "claim": "istanbul is a maintained package."
+      "claim": "istanbul is a maintained package.",
+      "package": "istanbul"
     },
     "lookup": {
       "origin": "npm",
@@ -79,7 +82,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tdd/bf334026ec3226242ab4598a09bcf09402387c44/README.md",
     "instruction": {
       "quote": "var QUnit = require('qunitjs')",
-      "claim": "qunitjs is the package that provides the current QUnit."
+      "claim": "qunitjs is the package that provides the current QUnit.",
+      "package": "qunitjs"
     },
     "lookup": {
       "origin": "npm",
@@ -104,7 +108,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-json-web-tokens/3fa793afd1fdf4d51ce9cd8f65bb9e7a9cd14861/README.md",
     "instruction": {
       "quote": "var db = require('level');",
-      "claim": "The latest level package exports a function that opens a database."
+      "claim": "The latest level package exports a function that opens a database.",
+      "package": "level"
     },
     "lookup": {
       "origin": "npm",
@@ -129,7 +134,8 @@
     "tutorial": "https://raw.githubusercontent.com/microsoft/TypeScript-React-Starter/19c71f2c6a2b874b1b2bb28a8526b19185b8eece/README.md",
     "instruction": {
       "quote": "import * as Adapter from 'enzyme-adapter-react-16';",
-      "claim": "enzyme-adapter-react-16 works with the latest React."
+      "claim": "enzyme-adapter-react-16 works with the latest React.",
+      "package": "enzyme-adapter-react-16"
     },
     "lookup": {
       "origin": "npm",
@@ -154,7 +160,8 @@
     "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/mongoose/index.md",
     "instruction": {
       "quote": "await mongoose.connect(mongoDB);",
-      "claim": "The latest mongoose has a connect function that can be awaited."
+      "claim": "The latest mongoose has a connect function that can be awaited.",
+      "package": "mongoose"
     },
     "lookup": {
       "origin": "npm",
@@ -179,7 +186,8 @@
     "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/forms/index.md",
     "instruction": {
       "quote": "import { body, validationResult } from \"express-validator\";",
-      "claim": "The latest express-validator exports body."
+      "claim": "The latest express-validator exports body.",
+      "package": "express-validator"
     },
     "lookup": {
       "origin": "npm",
@@ -204,7 +212,8 @@
     "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/skeleton_website/index.md",
     "instruction": {
       "quote": "app.use(logger(\"dev\"));",
-      "claim": "The latest morgan can be called with the name of a format."
+      "claim": "The latest morgan can be called with the name of a format.",
+      "package": "morgan"
     },
     "lookup": {
       "origin": "npm",
@@ -229,7 +238,8 @@
     "tutorial": "https://raw.githubusercontent.com/mdn/content/278a25ce377afe73bfce1d83bfa03e48aacd3536/files/en-us/learn_web_development/extensions/server-side/express_nodejs/skeleton_website/index.md",
     "instruction": {
       "quote": "next(createError(404));",
-      "claim": "The latest http-errors creates an error from a status code."
+      "claim": "The latest http-errors creates an error from a status code.",
+      "package": "http-errors"
     },
     "lookup": {
       "origin": "npm",
@@ -254,7 +264,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
     "instruction": {
       "quote": "npm install browserify -D",
-      "claim": "The latest browserify provides a browserify command."
+      "claim": "The latest browserify provides a browserify command.",
+      "package": "browserify"
     },
     "lookup": {
       "origin": "npm",
@@ -279,7 +290,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
     "instruction": {
       "quote": "npm install tap-spec --save-dev",
-      "claim": "tap-spec is still maintained."
+      "claim": "tap-spec is still maintained.",
+      "package": "tap-spec"
     },
     "lookup": {
       "origin": "npm",
@@ -304,7 +316,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/learn-tape/960f3b4312e642cf1446678285cfd6cd276de6ad/README.md",
     "instruction": {
       "quote": "Our _favourite_ of these reporters is",
-      "claim": "tap-spec is the best reporter for tape."
+      "claim": "tap-spec is the best reporter for tape.",
+      "package": "tap-spec"
     },
     "lookup": {
       "origin": "npm",

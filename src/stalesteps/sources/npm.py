@@ -8,17 +8,39 @@ from urllib.parse import quote
 
 import httpx
 
-from stalesteps.models import REGISTRY_ENTRY, Instruction, Lookup, Passage
+from stalesteps.models import EXPORTS_CHECK, REGISTRY_ENTRY, Instruction, Lookup, Passage
 from stalesteps.sources import SourceError
 from stalesteps.sources.download import download
+from stalesteps.sources.evidence import (
+    change_notes,
+    introduction,
+    is_code,
+    is_notes,
+    is_readme,
+    mentions,
+    names_in,
+)
 from stalesteps.sources.excerpts import best, excerpts
-from stalesteps.sources.warnings import deprecated_names, names_in, readme_warnings
+from stalesteps.sources.exports import (
+    Unknown,
+    called_names,
+    imported_names,
+    is_module,
+    list_exports,
+)
+from stalesteps.sources.github import RAW
+from stalesteps.sources.warnings import deprecated_names, readme_warnings
 
 REGISTRY = "https://registry.npmjs.org"
 _NAME = re.compile(r"(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*")
 _MAX_FILE = 5 * 1024 * 1024
 _MAX_LISTED = 150
-_MAX_WARNINGS = 8
+_MAX_WARNINGS = 4
+_MAX_NOTES = 4
+_MAX_MENTIONS = 5
+_MAX_NAMES = 60
+_GITHUB = re.compile(r"github\.com[/:]([\w.-]+/[\w-]+(?:\.(?!git\b)[\w-]+)*)")
+_NOTES_ON_GITHUB = ("CHANGELOG.md", "MIGRATION.md", "UPGRADING.md")
 _ENTRY_POINTS = ("repository", "main", "module", "types", "typings", "exports")
 
 
@@ -53,25 +75,116 @@ class NpmSource:
         more = f"\n({hidden} more files)" if hidden > 0 else ""
         return f"npm package {project}\n{json.dumps(shown)}\nFiles:\n{listed}{more}"
 
-    def warnings(self, lookup: Lookup, instruction: Instruction) -> list[Passage]:
-        project = lookup.project
-        version, published_on, manifest, archive = self._latest(project)
-        names = names_in(instruction, project)
-        found = []
-        for path, content in _text_files(archive, ["*.d.ts", "*.d.mts", "*.d.cts", "*.md"]):
-            if path.lower() == "readme.md":
-                found += readme_warnings(content, path)
-            elif not path.lower().endswith(".md"):
-                found += deprecated_names(content, path, names)
-        # Packages often ship the same types several times.
-        unique = {text: location for location, text in reversed(found)}
-        origin = _origin(project, version, published_on)
-        passages = [Passage(text=t, location=where, **origin) for t, where in unique.items()]
+    def evidence(self, instruction: Instruction) -> list[Passage]:
+        """Return what the package itself says about the step, without asking the model."""
+        name = instruction.package
+        version, published_on, manifest, archive = self._latest(name)
+        names = names_in(instruction, name)
+        origin = _origin(name, version, published_on)
+
+        # Without a function name, the step is about the package as a whole.
+        subjects = names or {name}
+        against, notes, existing, about = [], [], [], []
+        for path, content in _text_files(archive, ["*"]):
+            if is_notes(path):
+                notes += change_notes(content, path, subjects, _MAX_NOTES)
+            elif is_readme(path):
+                against += readme_warnings(content, path)
+                if not names and "/" not in path:
+                    about.append(introduction(content, path))
+                existing += mentions(content, path, instruction, names)
+            elif is_code(path):
+                if path.endswith("ts"):
+                    against += deprecated_names(content, path, names)
+                existing += mentions(content, path, instruction, names)
         # The comments on the function itself come before the general warnings of the README.
-        passages.sort(key=lambda passage: "@deprecated" not in passage.text)
-        if manifest.get("deprecated"):
-            passages.insert(0, _registry_entry(manifest, origin))
-        return passages[:_MAX_WARNINGS]
+        against.sort(key=lambda found: "@deprecated" not in found[1])
+        # An upgrade guide explains what to do, while a changelog lists everything.
+        notes.sort(key=lambda found: "change" in found[0].split(",")[0].lower())
+        existing.sort(key=lambda found: -found[0])
+        chosen = [
+            *_distinct(against)[:_MAX_WARNINGS],
+            *about,
+            *_distinct(notes)[:_MAX_NOTES],
+            *_distinct([(where, text) for _, where, text in existing])[:_MAX_MENTIONS],
+        ]
+        passages = [Passage(text=text, location=where, **origin) for where, text in chosen]
+        if checked := self._check_exports(instruction, manifest):
+            # After the warnings: a function can still exist and be deprecated.
+            place = min(len(_distinct(against)), _MAX_WARNINGS)
+            passages.insert(place, Passage(text=checked, location=EXPORTS_CHECK, **origin))
+        passages += self._from_github(manifest, subjects, bool(notes), bool(against))
+        return [_registry_entry(manifest, origin), *passages]
+
+    def _check_exports(self, instruction: Instruction, manifest: dict) -> str | None:
+        """Compare the names a step imports with all the names the package exports."""
+        name = instruction.package
+        wanted = imported_names(instruction.quote, name)
+        if not is_module(manifest):
+            wanted = [one for one in wanted if one != "default"]
+        called = called_names(instruction.quote, name)
+        # Only the names of the claim: another step covers the others.
+        words = set(re.findall(r"[\w$]+", instruction.claim))
+        wanted, called = ([one for one in some if one in words] for some in (wanted, called))
+        if not wanted and not called:
+            return None
+        try:
+            exports = list_exports(name, self._types)
+        except (Unknown, SourceError):
+            return None
+        if "default" not in exports.names:
+            # Otherwise the methods belong to an object that the list does not describe.
+            wanted += called
+        if not wanted or not exports.names:
+            return None
+        lines = [
+            f"{name} {manifest['version']} exports {one}."
+            if one in exports.names
+            else f"{name} {manifest['version']} does not export {one}."
+            for one in wanted
+        ]
+        shown = ", ".join(sorted(exports.names)[:_MAX_NAMES])
+        return "\n".join(lines) + f"\nAll names in {exports.path}: {shown}"
+
+    def _types(self, name: str) -> tuple[dict[str, str], dict] | None:
+        """Return the type files and the manifest, from `@types` when the package has none."""
+        if not _NAME.fullmatch(name):
+            return None
+        version, _, manifest, archive = self._latest(name)
+        files = dict(_text_files(archive, ["*.d.ts", "*.d.mts", "*.d.cts"]))
+        if files or name.startswith("@"):
+            return files, manifest
+        typed, _, manifest, archive = self._latest(f"@types/{name}")
+        if typed.split(".")[0] != version.split(".")[0]:
+            return None  # These types describe another version.
+        return dict(_text_files(archive, ["*.d.ts"])), manifest
+
+    def _from_github(
+        self, manifest: dict, names: set[str], has_notes: bool, has_warnings: bool
+    ) -> list[Passage]:
+        """Read what the archive lacks: often the changelog, or a README updated since."""
+        repository = manifest.get("repository") or ""
+        address = repository.get("url", "") if isinstance(repository, dict) else repository
+        project = _GITHUB.search(address)
+        if project is None:
+            return []
+        found: list[Passage] = []
+        for path in [
+            *([] if has_warnings else ["README.md"]),
+            *([] if has_notes else _NOTES_ON_GITHUB),
+        ]:
+            ref = self._pins.get(project[1], "HEAD")
+            body = download(self._client, f"{RAW}/{project[1]}/{ref}/{path}")
+            if body is None:
+                continue
+            text = body.decode("utf-8", "replace")
+            if path == "README.md":
+                lines = list(readme_warnings(text, path))[:_MAX_WARNINGS]
+            else:
+                lines = change_notes(text, path, names, _MAX_NOTES)
+            url = f"https://github.com/{project[1]}/blob/{ref}/{path}"
+            found += [Passage(text=t, url=url, location=w, version=ref) for w, t in lines]
+        return found
 
     def _latest(self, name: str) -> tuple[str, date, dict, bytes]:
         """Return the version, its date, its manifest and its archive."""
@@ -96,6 +209,14 @@ class NpmSource:
         return version, published_on, manifest, archive
 
 
+def _distinct(found: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Packages often ship the same text several times: keep the first."""
+    first: dict[str, str] = {}
+    for where, text in found:
+        first.setdefault(text, where)
+    return [(where, text) for text, where in first.items()]
+
+
 def _origin(name: str, version: str, published_on: date) -> dict:
     return {
         "url": f"https://www.npmjs.com/package/{name}/v/{version}",
@@ -105,7 +226,7 @@ def _origin(name: str, version: str, published_on: date) -> dict:
 
 
 def _registry_entry(manifest: dict, origin: dict) -> Passage:
-    fields = ("name", "version", "deprecated")
+    fields = ("name", "version", "deprecated", "peerDependencies")
     status = {key: manifest[key] for key in fields if manifest.get(key)}
     text = json.dumps(status, indent=2, ensure_ascii=False)
     return Passage(text=text, location=REGISTRY_ENTRY, **origin)

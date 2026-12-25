@@ -14,50 +14,35 @@ REQUEST = Instruction(quote="npm install request", claim="request is a maintaine
 LOOKUP = Lookup(origin=Origin.NPM, project="request", files=["README.md"], terms=["deprecated"])
 
 
+PACKAGE = REQUEST.model_copy(update={"package": "request"})
+EXPORT = Passage(text="export { createStore }", url="https://x.test", location="a", version="1")
+MAIN = Passage(text="exports.go = go", url="https://x.test", location="b", version="1")
+UNSURE = Judgement(verdict=Verdict.UNVERIFIABLE, explanation="Not settled.")
+
+
+def works(passage, index=0, quote=None):
+    quote = quote or passage.text
+    return Judgement(verdict=Verdict.WORKS, passage_index=index, quote=quote, explanation="Yes.")
+
+
 class BrokenSource:
-    def search(self, lookup):
+    def evidence(self, instruction):
         raise SourceError("offline")
 
-    def overview(self, project):
-        return ""
+    search = overview = evidence
 
 
-class WarnedSource:
-    """The function exists, and the package may warn against it."""
+class FakeSource:
+    """Code finds one passage by itself, and another one when asked for the right file."""
 
-    def __init__(self, *warnings):
-        self._warnings = [WARNED.model_copy(update={"text": text}) for text in warnings]
-
-    def search(self, lookup):
-        return [WARNED]
-
-    def warnings(self, lookup, instruction):
-        return self._warnings
-
-
-WARNED = Passage(text="export { createStore }", url="https://x.test", location="l", version="1")
-EXISTS = Judgement(verdict=Verdict.WORKS, passage_index=0, quote=WARNED.text, explanation="It is.")
-OLD = Judgement(
-    verdict=Verdict.DISCOURAGED,
-    passage_index=0,
-    quote="@deprecated use configureStore",
-    explanation="Old.",
-)
-
-
-class SecondFileSource:
-    """Only the file named in the overview holds the answer."""
+    def evidence(self, instruction):
+        return [EXPORT]
 
     def search(self, lookup):
-        if lookup.files != ["lib/main.js"]:
-            return []
-        return [Passage(text="exports.go = go", url="https://x.test", location="l", version="1")]
+        return [MAIN] if lookup.files == ["lib/main.js"] else []
 
     def overview(self, project):
         return "Files:\nlib/main.js"
-
-    def warnings(self, lookup, instruction):
-        return []
 
 
 @pytest.fixture
@@ -66,55 +51,57 @@ def tutorial(fixture_text):
 
 
 def test_a_broken_source_never_produces_a_verdict(tutorial):
-    model = ScriptedModel(Instructions(instructions=[REQUEST]), LOOKUP, LOOKUP, LOOKUP)
+    model = ScriptedModel(Instructions(instructions=[REQUEST]), LOOKUP)
     report = Agent(model, BrokenSource()).review(tutorial)
     assert [f.verdict for f in report.findings] == [Verdict.UNVERIFIABLE]
-    assert "offline" in render(report)
+    assert "offline" in [step.detail for step in report.steps]
+    assert "UNVERIFIABLE" in render(report)
 
 
-def test_a_second_lookup_can_use_the_real_file_list():
-    model = ScriptedModel(
-        LOOKUP,
-        LOOKUP.model_copy(update={"files": ["lib/main.js"]}),
-        Judgement(
-            verdict=Verdict.WORKS, passage_index=0, quote="exports.go = go", explanation="Yes."
-        ),
-    )
-    finding = Agent(model, SecondFileSource()).check(REQUEST, lambda step: None)
+def test_one_answer_is_enough_when_code_finds_the_proof():
+    model = ScriptedModel(works(EXPORT))
+    finding = Agent(model, FakeSource()).check(PACKAGE, lambda step: None)
     assert finding.verdict is Verdict.WORKS
+
+
+def test_the_model_looks_elsewhere_with_the_real_file_list():
+    lookup = LOOKUP.model_copy(update={"files": ["lib/main.js"]})
+    model = ScriptedModel(UNSURE, lookup, works(MAIN, index=1))
+    finding = Agent(model, FakeSource()).check(PACKAGE, lambda step: None)
+    assert finding.evidence == MAIN
     assert "lib/main.js" in model.contents[1]
+    assert "Not settled." in model.contents[1]
+
+
+def test_a_package_found_by_the_model_is_read_like_the_others():
+    model = ScriptedModel(LOOKUP, works(EXPORT))
+    finding = Agent(model, FakeSource()).check(REQUEST, lambda step: None)
+    assert finding.evidence == EXPORT
 
 
 def test_a_badly_copied_quote_can_be_corrected_once():
-    wrong = Judgement(
-        verdict=Verdict.WORKS, passage_index=0, quote="exports.go is go", explanation=""
-    )
-    right = wrong.model_copy(update={"quote": "exports.go = go"})
-    lookup = LOOKUP.model_copy(update={"files": ["lib/main.js"]})
-    model = ScriptedModel(lookup, wrong, right)
-    finding = Agent(model, SecondFileSource()).check(REQUEST, lambda step: None)
-    assert finding.evidence_quote == "exports.go = go"
-    assert "refused" in model.contents[2]
+    model = ScriptedModel(works(EXPORT, quote="export createStore"), works(EXPORT))
+    finding = Agent(model, FakeSource()).check(PACKAGE, lambda step: None)
+    assert finding.evidence_quote == EXPORT.text
+    assert "refused" in model.contents[1]
 
 
-def test_an_export_does_not_hide_a_deprecation():
-    model = ScriptedModel(LOOKUP, EXISTS, OLD)
-    finding = Agent(model, WarnedSource(OLD.quote)).check(REQUEST, lambda step: None)
-    assert finding.verdict is Verdict.DISCOURAGED
-    assert finding.evidence_quote == OLD.quote
+def test_a_step_without_a_model_answer_does_not_stop_the_others(tutorial):
+    other = Instruction(quote="npm install react", claim="react is maintained.", package="react")
 
+    class OneFailure:
+        def ask(self, instructions, content, answer):
+            if answer is Instructions:
+                return Instructions(instructions=[PACKAGE, other])
+            if other.quote in content:
+                raise ModelError("busy")
+            return works(EXPORT)
 
-def test_a_warning_about_something_else_changes_nothing():
-    unrelated = Judgement(verdict=Verdict.UNVERIFIABLE, explanation="Another function.")
-    model = ScriptedModel(LOOKUP, EXISTS, unrelated)
-    finding = Agent(model, WarnedSource("other() is deprecated")).check(REQUEST, lambda step: None)
-    assert finding.verdict is Verdict.WORKS
-    assert finding.evidence_quote == EXISTS.quote
-
-
-def test_no_warning_means_no_extra_model_call():
-    model = ScriptedModel(LOOKUP, EXISTS)
-    assert Agent(model, WarnedSource()).check(REQUEST, lambda s: None).verdict is Verdict.WORKS
+    seen = []
+    report = Agent(OneFailure(), FakeSource()).review(tutorial, seen.append)
+    assert [f.instruction for f in report.findings] == [PACKAGE, other]
+    assert [f.model_failed for f in report.findings] == [False, True]
+    assert {step.about for step in seen} == {None, PACKAGE.quote, other.quote}
 
 
 def test_an_invented_instruction_is_not_checked(tutorial):

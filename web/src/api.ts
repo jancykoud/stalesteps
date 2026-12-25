@@ -20,6 +20,7 @@ export interface Finding {
 export interface Step {
   name: string
   detail: string
+  about: string | null
 }
 
 export interface Summary {

@@ -14,8 +14,8 @@ class Source(Protocol):
         """Say which files the project really has, or return "" when that is unknown."""
         ...
 
-    def warnings(self, lookup: Lookup, instruction: Instruction) -> list[Passage]:
-        """Return what the project says against using this function or this package."""
+    def evidence(self, instruction: Instruction) -> list[Passage]:
+        """Return what the package of the step says about it, without a lookup."""
         ...
 
 
@@ -31,5 +31,5 @@ class Sources:
     def overview(self, project: str) -> str:
         return "\n".join(filter(None, (s.overview(project) for s in self._by_origin.values())))
 
-    def warnings(self, lookup: Lookup, instruction: Instruction) -> list[Passage]:
-        return self._by_origin[lookup.origin].warnings(lookup, instruction)
+    def evidence(self, instruction: Instruction) -> list[Passage]:
+        return [p for s in self._by_origin.values() for p in s.evidence(instruction)]

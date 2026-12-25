@@ -4,7 +4,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/04-webpack-react-hmr.md",
     "instruction": {
       "quote": "ReactDOM.render(<App />, document.querySelector(APP_CONTAINER_SELECTOR))",
-      "claim": "The latest react-dom has a ReactDOM.render function."
+      "claim": "The latest react-dom has a ReactDOM.render function.",
+      "package": "react-dom"
     },
     "lookup": {
       "origin": "github",
@@ -30,7 +31,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/02-babel-es6-eslint-flow-jest-husky.md",
     "instruction": {
       "quote": "Create an `.eslintrc.json` file at the root of your project",
-      "claim": "The latest ESLint reads its configuration from an .eslintrc.json file."
+      "claim": "The latest ESLint reads its configuration from an .eslintrc.json file.",
+      "package": "eslint"
     },
     "lookup": {
       "origin": "github",
@@ -55,7 +57,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "import thunkMiddleware from 'redux-thunk'",
-      "claim": "The latest redux-thunk has a default export."
+      "claim": "The latest redux-thunk has a default export.",
+      "package": "redux-thunk"
     },
     "lookup": {
       "origin": "npm",
@@ -84,7 +87,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "fetchMock.restore()",
-      "claim": "The latest fetch-mock has a restore() method."
+      "claim": "The latest fetch-mock has a restore() method.",
+      "package": "fetch-mock"
     },
     "lookup": {
       "origin": "github",
@@ -110,7 +114,8 @@
     "tutorial": "https://raw.githubusercontent.com/petehunt/webpack-howto/dcd772bc5ff50c3f67e9c18b58077a5c4ea6ca4b/README.md",
     "instruction": {
       "quote": "new webpack.optimize.CommonsChunkPlugin('common.js')",
-      "claim": "The latest webpack has a CommonsChunkPlugin."
+      "claim": "The latest webpack has a CommonsChunkPlugin.",
+      "package": "webpack"
     },
     "lookup": {
       "origin": "github",
@@ -135,7 +140,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/04-webpack-react-hmr.md",
     "instruction": {
       "quote": "yarn add --dev webpack webpack-dev-server babel-core babel-loader",
-      "claim": "The latest babel-loader works with the package named babel-core."
+      "claim": "The latest babel-loader works with the package named babel-core.",
+      "package": "babel-loader"
     },
     "lookup": {
       "origin": "npm",
@@ -164,7 +170,8 @@
     "tutorial": "https://raw.githubusercontent.com/reactjs/legacy.reactjs.org/075d4170f2af03115d16507f1a61e5d3a5d78702/content/tutorial/tutorial.md",
     "instruction": {
       "quote": "npx create-react-app my-app",
-      "claim": "create-react-app is a maintained way to start a React project."
+      "claim": "create-react-app is a maintained way to start a React project.",
+      "package": "create-react-app"
     },
     "lookup": {
       "origin": "github",
@@ -190,7 +197,8 @@
     "tutorial": "https://raw.githubusercontent.com/petehunt/react-howto/791949c32e040605f1bfbfd9a41a96d0a48e93ce/README.md",
     "instruction": {
       "quote": "an officially supported CLI tool called Create React App",
-      "claim": "Create React App is an officially supported tool."
+      "claim": "Create React App is an officially supported tool.",
+      "package": "create-react-app"
     },
     "lookup": {
       "origin": "github",
@@ -218,7 +226,8 @@
     "tutorial": "https://raw.githubusercontent.com/petehunt/webpack-howto/dcd772bc5ff50c3f67e9c18b58077a5c4ea6ca4b/README.md",
     "instruction": {
       "quote": "npm install babel-core babel-preset-es2015 babel-preset-react",
-      "claim": "babel-preset-es2015 is a maintained package."
+      "claim": "babel-preset-es2015 is a maintained package.",
+      "package": "babel-preset-es2015"
     },
     "lookup": {
       "origin": "npm",
@@ -243,7 +252,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/02-babel-es6-eslint-flow-jest-husky.md",
     "instruction": {
       "quote": "yarn add --dev flow-bin babel-preset-flow babel-eslint eslint-plugin-flowtype",
-      "claim": "babel-eslint is a maintained package."
+      "claim": "babel-eslint is a maintained package.",
+      "package": "babel-eslint"
     },
     "lookup": {
       "origin": "npm",
@@ -268,7 +278,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/04-webpack-react-hmr.md",
     "instruction": {
       "quote": "yarn add react-hot-loader@next",
-      "claim": "react-hot-loader is a recommended way to reload React components."
+      "claim": "react-hot-loader is a recommended way to reload React components.",
+      "package": "react-hot-loader"
     },
     "lookup": {
       "origin": "npm",
@@ -294,7 +305,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "import { createStore, combineReducers } from 'redux'",
-      "claim": "createStore is a recommended function of the latest redux."
+      "claim": "createStore is a recommended function of the latest redux.",
+      "package": "redux"
     },
     "lookup": {
       "origin": "npm",
@@ -321,7 +333,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "yarn add --dev redux-mock-store fetch-mock",
-      "claim": "redux-mock-store is a recommended way to test Redux code."
+      "claim": "redux-mock-store is a recommended way to test Redux code.",
+      "package": "redux-mock-store"
     },
     "lookup": {
       "origin": "npm",
@@ -347,7 +360,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "app.use(STATIC_PATH, express.static('dist'))",
-      "claim": "The latest express has express.static."
+      "claim": "The latest express has express.static.",
+      "package": "express"
     },
     "lookup": {
       "origin": "npm",
@@ -372,7 +386,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "app.use(compression())",
-      "claim": "The latest compression package is an Express middleware called as a function."
+      "claim": "The latest compression package is an Express middleware called as a function.",
+      "package": "compression"
     },
     "lookup": {
       "origin": "npm",
@@ -398,7 +413,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "yarn add --dev nodemon",
-      "claim": "nodemon can be installed as a development dependency."
+      "claim": "nodemon can be installed as a development dependency.",
+      "package": "nodemon"
     },
     "lookup": {
       "origin": "npm",
@@ -424,7 +440,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "yarn add --dev cross-env",
-      "claim": "cross-env still works and is not deprecated."
+      "claim": "cross-env still works and is not deprecated.",
+      "package": "cross-env"
     },
     "lookup": {
       "origin": "npm",
@@ -451,7 +468,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "import { html } from `common-tags`",
-      "claim": "The latest common-tags exports html."
+      "claim": "The latest common-tags exports html.",
+      "package": "common-tags"
     },
     "lookup": {
       "origin": "npm",
@@ -476,7 +494,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "import { connect } from 'react-redux'",
-      "claim": "The latest react-redux exports connect."
+      "claim": "The latest react-redux exports connect.",
+      "package": "react-redux"
     },
     "lookup": {
       "origin": "npm",
@@ -501,7 +520,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "yarn add immutable@4.0.0-rc.2",
-      "claim": "Immutable has a fromJS function."
+      "claim": "Immutable has a fromJS function.",
+      "package": "immutable"
     },
     "lookup": {
       "origin": "npm",
@@ -528,7 +548,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md",
     "instruction": {
       "quote": "import { createAction } from 'redux-actions'",
-      "claim": "The latest redux-actions exports createAction."
+      "claim": "The latest redux-actions exports createAction.",
+      "package": "redux-actions"
     },
     "lookup": {
       "origin": "npm",
@@ -553,7 +574,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/06-react-router-ssr-helmet.md",
     "instruction": {
       "quote": "import { BrowserRouter } from 'react-router-dom'",
-      "claim": "The latest react-router-dom still provides the exports of react-router."
+      "claim": "The latest react-router-dom still provides the exports of react-router.",
+      "package": "react-router-dom"
     },
     "lookup": {
       "origin": "npm",
@@ -581,7 +603,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/06-react-router-ssr-helmet.md",
     "instruction": {
       "quote": "import { StaticRouter } from 'react-router'",
-      "claim": "The latest react-router exports StaticRouter."
+      "claim": "The latest react-router exports StaticRouter.",
+      "package": "react-router"
     },
     "lookup": {
       "origin": "npm",
@@ -606,7 +629,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/06-react-router-ssr-helmet.md",
     "instruction": {
       "quote": "import Helmet from 'react-helmet'",
-      "claim": "The latest react-helmet has a default export."
+      "claim": "The latest react-helmet has a default export.",
+      "package": "react-helmet"
     },
     "lookup": {
       "origin": "npm",
@@ -631,7 +655,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/07-socket-io.md",
     "instruction": {
       "quote": "const io = socketIO(http)",
-      "claim": "The latest socket.io can be called as a function that takes an HTTP server."
+      "claim": "The latest socket.io can be called as a function that takes an HTTP server.",
+      "package": "socket.io"
     },
     "lookup": {
       "origin": "npm",
@@ -656,7 +681,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/javascript-todo-list-tutorial/fdb1aed7e6b50d1b0b67a35ad5cb1a523cab8b14/README.md",
     "instruction": {
       "quote": "const test = require('tape');",
-      "claim": "The latest tape can be loaded with require('tape')."
+      "claim": "The latest tape can be loaded with require('tape').",
+      "package": "tape"
     },
     "lookup": {
       "origin": "npm",
@@ -681,7 +707,8 @@
     "tutorial": "https://raw.githubusercontent.com/dwyl/javascript-todo-list-tutorial/fdb1aed7e6b50d1b0b67a35ad5cb1a523cab8b14/README.md",
     "instruction": {
       "quote": "require('jsdom-global')(html);",
-      "claim": "The latest jsdom-global exports a function to call."
+      "claim": "The latest jsdom-global exports a function to call.",
+      "package": "jsdom-global"
     },
     "lookup": {
       "origin": "npm",
@@ -706,7 +733,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/09-travis-coveralls-heroku.md",
     "instruction": {
       "quote": "is a popular continuous integration platform, free for open source projects",
-      "claim": "Travis CI is free for open source projects."
+      "claim": "Travis CI is free for open source projects.",
+      "package": "coveralls"
     },
     "lookup": {
       "origin": "npm",
@@ -732,7 +760,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/08-bootstrap-jss.md",
     "instruction": {
       "quote": "yarn add bootstrap@4.0.0-alpha.6",
-      "claim": "bootstrap 4.0.0-alpha.6, which the tutorial pins, uses the data-toggle attribute."
+      "claim": "bootstrap 4.0.0-alpha.6, which the tutorial pins, uses the data-toggle attribute.",
+      "package": "bootstrap"
     },
     "lookup": {
       "origin": "npm",
@@ -760,7 +789,8 @@
     "tutorial": "https://raw.githubusercontent.com/petehunt/react-howto/791949c32e040605f1bfbfd9a41a96d0a48e93ce/README.md",
     "instruction": {
       "quote": "The most popular router in the React ecosystem is",
-      "claim": "react-router is the most popular router for React."
+      "claim": "react-router is the most popular router for React.",
+      "package": "react-router"
     },
     "lookup": {
       "origin": "npm",
@@ -786,7 +816,8 @@
     "tutorial": "https://raw.githubusercontent.com/petehunt/react-howto/791949c32e040605f1bfbfd9a41a96d0a48e93ce/README.md",
     "instruction": {
       "quote": "the most popular and well-documented Flux library is",
-      "claim": "Redux is the most popular Flux library."
+      "claim": "Redux is the most popular Flux library.",
+      "package": "redux"
     },
     "lookup": {
       "origin": "npm",
@@ -812,7 +843,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/02-babel-es6-eslint-flow-jest-husky.md",
     "instruction": {
       "quote": "it is possible that `yarn add --dev husky` did not install the Git Hooks properly",
-      "claim": "Installing the latest husky with yarn can fail to set up Git hooks."
+      "claim": "Installing the latest husky with yarn can fail to set up Git hooks.",
+      "package": "husky"
     },
     "lookup": {
       "origin": "npm",
@@ -837,7 +869,8 @@
     "tutorial": "https://raw.githubusercontent.com/verekia/js-stack-from-scratch/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/03-express-nodemon-pm2.md",
     "instruction": {
       "quote": "yarn add --dev pm2",
-      "claim": "pm2 can be installed as a development dependency of a project."
+      "claim": "pm2 can be installed as a development dependency of a project.",
+      "package": "pm2"
     },
     "lookup": {
       "origin": "npm",

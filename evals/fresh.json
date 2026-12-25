@@ -1,0 +1,522 @@
+[
+  {
+    "id": "test-renderer",
+    "tutorial": "https://raw.githubusercontent.com/jestjs/jest/v26.6.3/docs/TutorialReact.md",
+    "instruction": {
+      "quote": "yarn add --dev react-test-renderer",
+      "claim": "react-test-renderer is still maintained and recommended",
+      "package": "react-test-renderer"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "react-test-renderer",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "`react-test-renderer` is deprecated and no longer maintained.",
+    "also_accepted": [],
+    "note": "React's changelog: react-test-renderer logs a deprecation warning since React 19.",
+    "pins": {
+      "react-test-renderer": "19.3.1"
+    }
+  },
+  {
+    "id": "apollo-server",
+    "tutorial": "https://raw.githubusercontent.com/howtographql/howtographql/master/content/backend/graphql-js/1-getting-started.md",
+    "instruction": {
+      "quote": "npm install apollo-server@^2 graphql@^14.6.0",
+      "claim": "apollo-server is still maintained and recommended",
+      "package": "apollo-server"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "apollo-server",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "which are now end-of-life",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "apollo-server": "3.13.0"
+    }
+  },
+  {
+    "id": "mongodb-callback",
+    "tutorial": "https://raw.githubusercontent.com/mongodb/node-mongodb-native/v3.6.0/README.md",
+    "instruction": {
+      "quote": "MongoClient.connect(url, function(err, client) {",
+      "claim": "The connect method of the latest mongodb accepts a callback",
+      "package": "mongodb"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "mongodb",
+      "files": [
+        "mongodb.d.ts"
+      ],
+      "terms": [
+        "static connect"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "static connect(url: string, options?: MongoClientOptions): Promise<MongoClient>;",
+    "also_accepted": [],
+    "note": "Callbacks were removed in mongodb 5 (NODE-4522).",
+    "pins": {
+      "mongodb": "8.0.0"
+    }
+  },
+  {
+    "id": "mongodb-client",
+    "tutorial": "https://raw.githubusercontent.com/mongodb/node-mongodb-native/v3.6.0/README.md",
+    "instruction": {
+      "quote": "const MongoClient = require('mongodb').MongoClient;",
+      "claim": "The latest mongodb exports MongoClient and does not deprecate it",
+      "package": "mongodb"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "mongodb",
+      "files": [
+        "lib/index.js"
+      ],
+      "terms": [
+        "MongoClient"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Object.defineProperty(exports, \"MongoClient\"",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "mongodb": "8.0.0"
+    }
+  },
+  {
+    "id": "socket-io-listen",
+    "tutorial": "https://raw.githubusercontent.com/azat-co/practicalnode/master/chapter9/chapter9.md",
+    "instruction": {
+      "quote": "const io = require('socket.io').listen(server)",
+      "claim": "The latest socket.io exports a listen function",
+      "package": "socket.io"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "socket.io",
+      "files": [
+        "dist/index.js"
+      ],
+      "terms": [
+        "module.exports"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "module.exports = (srv, opts) => new Server(srv, opts);",
+    "also_accepted": [],
+    "note": "dist/index.js exports a function without a listen property.",
+    "pins": {
+      "socket.io": "4.8.4"
+    }
+  },
+  {
+    "id": "ws-server",
+    "tutorial": "https://raw.githubusercontent.com/azat-co/practicalnode/master/chapter9/chapter9.md",
+    "instruction": {
+      "quote": "const WebSocketServer = require('ws').Server",
+      "claim": "The latest ws exports Server and does not deprecate it",
+      "package": "ws"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "ws",
+      "files": [
+        "index.js"
+      ],
+      "terms": [
+        "WebSocket.Server"
+      ]
+    },
+    "expected": "works",
+    "evidence": "WebSocket.Server = WebSocketServer;",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "ws": "8.23.4"
+    }
+  },
+  {
+    "id": "cookie-parser",
+    "tutorial": "https://raw.githubusercontent.com/azat-co/practicalnode/master/chapter6/chapter6.md",
+    "instruction": {
+      "quote": "app.use(cookieParser())",
+      "claim": "The latest cookie-parser exports a function that creates a middleware",
+      "package": "cookie-parser"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "cookie-parser",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "cookieParser"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Create a new cookie parser middleware function",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "cookie-parser": "1.4.7"
+    }
+  },
+  {
+    "id": "cookie-session",
+    "tutorial": "https://raw.githubusercontent.com/azat-co/practicalnode/master/chapter6/chapter6.md",
+    "instruction": {
+      "quote": "app.use(cookieSession({secret: process.env.SESSION_SECRET}))",
+      "claim": "The latest cookie-session has a secret option and does not deprecate it",
+      "package": "cookie-session"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "cookie-session",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "secret"
+      ]
+    },
+    "expected": "works",
+    "evidence": "A string which will be used as single key if `keys` is not provided.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "cookie-session": "2.1.1"
+    }
+  },
+  {
+    "id": "vue-filter",
+    "tutorial": "https://raw.githubusercontent.com/vuejs/v2.vuejs.org/master/src/v2/guide/filters.md",
+    "instruction": {
+      "quote": "Vue.filter('capitalize', function (value) {",
+      "claim": "The latest vue has a global Vue.filter method",
+      "package": "vue"
+    },
+    "lookup": {
+      "origin": "github",
+      "project": "vuejs/v3-migration-guide",
+      "files": [
+        "src/breaking-changes/filters.md"
+      ],
+      "terms": [
+        "Filters are removed"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "Filters are removed from Vue 3.0 and no longer supported",
+    "also_accepted": [],
+    "note": "Filters were removed in Vue 3.",
+    "pins": {
+      "vuejs/v3-migration-guide": "main"
+    }
+  },
+  {
+    "id": "rollup-replace",
+    "tutorial": "https://raw.githubusercontent.com/vuejs/v2.vuejs.org/master/src/v2/guide/installation.md",
+    "instruction": {
+      "quote": "const replace = require('rollup-plugin-replace')",
+      "claim": "rollup-plugin-replace is still maintained and recommended",
+      "package": "rollup-plugin-replace"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "rollup-plugin-replace",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "This version is no longer maintained.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "rollup-plugin-replace": "2.2.0"
+    }
+  },
+  {
+    "id": "graphiql-default",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-graphQL/master/README.md",
+    "instruction": {
+      "quote": "import GraphiQL from 'graphiql';",
+      "claim": "The latest graphiql has a default export",
+      "package": "graphiql"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "graphiql",
+      "files": [
+        "dist/index.d.ts"
+      ],
+      "terms": [
+        "GraphiQL"
+      ]
+    },
+    "expected": "broken",
+    "evidence": "export { GraphiQL, GraphiQLInterface",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "graphiql": "6.1.2"
+    }
+  },
+  {
+    "id": "aws-sdk",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-aws-lambda/main/README.md",
+    "instruction": {
+      "quote": "npm install --prefix=~/lambdaNPM aws-sdk",
+      "claim": "aws-sdk is still maintained and recommended",
+      "package": "aws-sdk"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "aws-sdk",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "has reached end-of-support, and no longer receives updates.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "aws-sdk": "2.1693.0"
+    }
+  },
+  {
+    "id": "protractor",
+    "tutorial": "https://raw.githubusercontent.com/AngularClass/angular-starter/master/README.md",
+    "instruction": {
+      "quote": "npm install --global protractor",
+      "claim": "protractor is still maintained and recommended",
+      "package": "protractor"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "protractor",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "Protractor is deprecated and will reach end-of-life by Summer 2023.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "protractor": "7.0.0"
+    }
+  },
+  {
+    "id": "tslint",
+    "tutorial": "https://raw.githubusercontent.com/AngularClass/angular-starter/master/README.md",
+    "instruction": {
+      "quote": "npm install --global tslint@4.5.1",
+      "claim": "tslint is still maintained and recommended",
+      "package": "tslint"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "tslint",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "deprecated"
+      ]
+    },
+    "expected": "discouraged",
+    "evidence": "TSLint has been deprecated in favor of ESLint.",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "tslint": "6.1.3"
+    }
+  },
+  {
+    "id": "gulp-series",
+    "tutorial": "https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/tutorials/Gulp.md",
+    "instruction": {
+      "quote": "gulp.task(\"default\", gulp.series(gulp.parallel(\"copy-html\"), bundle));",
+      "claim": "The latest gulp has series and parallel methods and does not deprecate them",
+      "package": "gulp"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "gulp",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "gulp.series"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Specify if tasks run in series or parallel using `gulp.series` and `gulp.parallel`",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "gulp": "5.0.1"
+    }
+  },
+  {
+    "id": "fancy-log",
+    "tutorial": "https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/tutorials/Gulp.md",
+    "instruction": {
+      "quote": "var fancy_log = require(\"fancy-log\");",
+      "claim": "The latest fancy-log exports a log function",
+      "package": "fancy-log"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "fancy-log",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "log(msg"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Logs the message as if you called `console.log`",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "fancy-log": "2.0.0"
+    }
+  },
+  {
+    "id": "formik-hook",
+    "tutorial": "https://raw.githubusercontent.com/jaredpalmer/formik/main/docs/tutorial.md",
+    "instruction": {
+      "quote": "import { useFormik } from 'formik';",
+      "claim": "The latest formik exports useFormik and does not deprecate it",
+      "package": "formik"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "formik",
+      "files": [
+        "dist/formik.cjs.development.js"
+      ],
+      "terms": [
+        "exports.useFormik"
+      ]
+    },
+    "expected": "works",
+    "evidence": "exports.useFormik = useFormik;",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "formik": "2.4.9"
+    }
+  },
+  {
+    "id": "yup-import",
+    "tutorial": "https://raw.githubusercontent.com/jaredpalmer/formik/main/docs/tutorial.md",
+    "instruction": {
+      "quote": "import * as Yup from 'yup';",
+      "claim": "The latest yup has named exports such as object and string",
+      "package": "yup"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "yup",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "object"
+      ]
+    },
+    "expected": "works",
+    "evidence": "import { object, string, number, date, InferType } from 'yup';",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "yup": "1.7.1"
+    }
+  },
+  {
+    "id": "workbox-generate",
+    "tutorial": "https://raw.githubusercontent.com/webpack/webpack.js.org/main/src/content/guides/progressive-web-application.mdx",
+    "instruction": {
+      "quote": "new WorkboxPlugin.GenerateSW({",
+      "claim": "The latest workbox-webpack-plugin has a GenerateSW class and does not deprecate it",
+      "package": "workbox-webpack-plugin"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "workbox-webpack-plugin",
+      "files": [
+        "build/index.js"
+      ],
+      "terms": [
+        "GenerateSW"
+      ]
+    },
+    "expected": "works",
+    "evidence": "Object.defineProperty(exports, \"GenerateSW\"",
+    "also_accepted": [],
+    "note": "",
+    "pins": {
+      "workbox-webpack-plugin": "7.4.1"
+    }
+  },
+  {
+    "id": "graphiql-popular",
+    "tutorial": "https://raw.githubusercontent.com/dwyl/learn-graphQL/master/README.md",
+    "instruction": {
+      "quote": "This tool is able to demonstrate the full potential of transitioning",
+      "claim": "GraphiQL is the best tool to show the potential of GraphQL",
+      "package": "graphiql"
+    },
+    "lookup": {
+      "origin": "npm",
+      "project": "graphiql",
+      "files": [
+        "README.md"
+      ],
+      "terms": [
+        "best"
+      ]
+    },
+    "expected": "unverifiable",
+    "evidence": null,
+    "also_accepted": [],
+    "note": "An opinion.",
+    "pins": {
+      "graphiql": "6.1.2"
+    }
+  }
+]

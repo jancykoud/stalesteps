@@ -4,7 +4,8 @@ import tarfile
 import httpx
 import pytest
 
-from stalesteps.models import Instruction, Lookup, Origin
+from stalesteps import guard
+from stalesteps.models import Instruction, Judgement, Lookup, Origin, Verdict
 from stalesteps.sources import SourceError
 from stalesteps.sources.npm import REGISTRY, NpmSource
 
@@ -37,7 +38,9 @@ def source(files, tarball=f"{REGISTRY}/demo/-/demo-2.0.0.tgz", **manifest):
             return httpx.Response(200, content=archive(files))
         return httpx.Response(404)
 
-    return NpmSource(httpx.Client(transport=httpx.MockTransport(handle)))
+    found = NpmSource(httpx.Client(transport=httpx.MockTransport(handle)))
+    found.handle = handle
+    return found
 
 
 def test_returns_the_matching_lines_with_their_origin():
@@ -86,34 +89,72 @@ def test_the_overview_lists_real_files_and_entry_points():
 
 
 STORE = Instruction(
-    quote="import { createStore } from 'demo'", claim="The latest demo exports createStore."
+    quote="import { createStore } from 'demo'",
+    claim="The latest demo exports createStore.",
+    package="demo",
 )
 TYPES = b"""/** @deprecated Use `configure` instead. */
 export declare function createStore(): Store;
 /** @deprecated Old. */
 export declare function other(options: createStore): void;
-/** Fine. */
-export declare function configure(): Store;
 """
 
 
-def test_warnings_are_about_the_function_of_the_step():
-    found = source({"index.d.ts": TYPES, "esm/index.d.ts": TYPES}).warnings(
-        lookup("demo", "x"), STORE
-    )
-    assert [p.location for p in found] == ["index.d.ts, lines 1-2"]
-    assert "Use `configure` instead" in found[0].text
+def places(passages):
+    return [passage.location for passage in passages]
 
 
-def test_warnings_include_the_readme_and_the_registry():
+def test_evidence_is_about_the_function_of_the_step():
+    files = {"index.d.ts": TYPES, "esm/index.d.ts": TYPES}
+    [_, warning, _, mention, *_] = source(files).evidence(STORE)
+    assert warning.location == "index.d.ts, lines 1-2"
+    assert "Use `configure` instead" in warning.text
+    assert "createStore(): Store" in mention.text
+
+
+def test_evidence_includes_warnings_of_the_readme_and_the_registry():
     readme = b"# demo\nWe do not recommend using this package.\n"
-    found = source({"README.md": readme, "CHANGELOG.md": b"x is deprecated"}, deprecated="Moved.")
-    warnings = found.warnings(lookup("demo", "x"), STORE)
-    assert [p.location for p in warnings] == ["npm registry entry", "README.md, lines 1-2"]
+    [registry, warning] = source({"README.md": readme}, deprecated="Moved.").evidence(STORE)
+    assert "Moved." in registry.text
+    assert warning.location == "README.md, lines 1-2"
 
 
-def test_a_healthy_package_has_no_warning():
-    assert (
-        source({"README.md": b"# demo\nWe recommend it."}).warnings(lookup("demo", "x"), STORE)
-        == []
+def test_evidence_includes_the_change_announced_in_the_upgrade_guide():
+    guide = b"# 2.0\n\n- Added `other`.\n- Removed `createStore`.\n"
+    [_, note] = source({"UPGRADING.md": guide}).evidence(STORE)
+    assert "Removed `createStore`" in note.text
+    assert note.location.endswith("under '2.0'")
+
+
+def test_a_missing_changelog_is_read_on_github():
+    urls = []
+
+    def handle(request):
+        urls.append(str(request.url))
+        if request.url.path == "/acme/demo/HEAD/CHANGELOG.md":
+            return httpx.Response(200, text="Removed `createStore`.")
+        return found.handle(request)
+
+    found = source({}, repository={"url": "git+https://github.com/acme/demo.git"})
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    [_, note] = NpmSource(client).evidence(STORE)
+    assert note.url == "https://github.com/acme/demo/blob/HEAD/CHANGELOG.md"
+
+
+def test_the_introduction_is_shown_when_the_step_names_no_function():
+    step = Instruction(quote="npm i demo", claim="demo is still maintained.", package="demo")
+    [_, about] = source({"README.md": b"# demo\nA finished project."}).evidence(step)
+    assert "A finished project." in about.text
+
+
+def test_evidence_says_when_an_import_is_gone():
+    found = source({"index.d.ts": b"export declare function configure(): void;"})
+    [_, check] = found.evidence(STORE)
+    assert check.location == "exports checked by code"
+    assert check.text.startswith("demo 2.0.0 does not export createStore.")
+    judgement = Judgement(
+        verdict=Verdict.BROKEN,
+        passage_index=1,
+        quote="demo 2.0.0 does not export createStore.",
     )
+    assert guard.check(STORE, judgement, [found.evidence(STORE)[0], check]).evidence == check

@@ -1,0 +1,19 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-25",
+ "note": "final version",
+ "total": 13,
+ "accepted": 11,
+ "false_alerts": [],
+ "missed_outdated": [
+  "level-function",
+  "enzyme-adapter"
+ ],
+ "wrong_severity": [],
+ "wrong_abstentions": [
+  "level-function",
+  "enzyme-adapter"
+ ],
+ "should_have_abstained": [],
+ "model_failures": []
+}

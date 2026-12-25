@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from stalesteps.llm import ChatModel, ModelError
+from stalesteps.llm import ChatModel, ModelError, Pace
 from stalesteps.models import Instruction
 
 GOOD = json.dumps({"quote": "q", "claim": "c"})
@@ -62,3 +62,15 @@ def test_waits_when_the_model_is_busy(monkeypatch):
 def test_a_timeout_is_tried_again(monkeypatch):
     monkeypatch.setattr("stalesteps.llm.time.sleep", lambda seconds: None)
     assert model(httpx.ReadTimeout("slow"), GOOD).ask("i", "c", Instruction).claim == "c"
+
+
+def test_calls_wait_for_the_limit_per_minute(monkeypatch):
+    waits = []
+    monkeypatch.setattr("stalesteps.llm.time.sleep", waits.append)
+    monkeypatch.setattr("stalesteps.llm.time.monotonic", lambda: 100.0)
+    pace = Pace(per_minute=2)
+    pace.wait()
+    pace.wait()
+    assert waits == []
+    pace.wait()
+    assert waits == [60]

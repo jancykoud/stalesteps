@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "date": "2026-12-24",
+ "note": "version of 24 December, first run on steps never used before",
+ "total": 20,
+ "accepted": 17,
+ "false_alerts": [],
+ "missed_outdated": [
+  "mongodb-callback",
+  "socket-io-listen"
+ ],
+ "wrong_severity": [
+  "aws-sdk"
+ ],
+ "wrong_abstentions": [
+  "mongodb-callback",
+  "socket-io-listen"
+ ],
+ "should_have_abstained": [],
+ "model_failures": []
+}

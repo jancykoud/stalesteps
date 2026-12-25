@@ -9,19 +9,29 @@ files in public GitHub repositories. See [the scores](#score-it) before trusting
 
 ## Example
 
-On 24 December 2026, it checked
-[a chapter of a well-known React tutorial](https://github.com/verekia/js-stack-from-scratch/blob/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md).
-It read 10 steps and flagged 4:
+On 25 December 2026, it checked
+[a chapter of a well-known React tutorial](https://github.com/verekia/js-stack-from-scratch/blob/68fdf20c078a6e97bcebfb2fa0bb70a13d2c9d30/tutorial/05-redux-immutable-fetch.md)
+in 65 seconds. It read 11 steps and flagged 5:
 
 | The tutorial says | The project says today |
 | --- | --- |
+| `import thunkMiddleware from 'redux-thunk'` | redux-thunk 3.1.0 has no default export (list read by code) |
 | `import { createStore, combineReducers } from 'redux'` | "We recommend using the `configureStore` method" (types of redux) |
 | `import { connect } from 'react-redux'` | "We recommend using the `useSelector` and `useDispatch` hooks instead" (types of react-redux) |
 | `import { AppContainer } from 'react-hot-loader'` | "React-Hot-Loader is expected to be replaced by React Fast Refresh" (its README) |
 | `import configureMockStore from 'redux-mock-store'` | "The Redux team does not recommend testing using this library" (its README) |
 
-It could not settle one step, the default import of `redux-thunk`, and said so. It also missed one:
-`fetchMock.restore()`, which no longer exists.
+It could not settle one step, whether `isomorphic-fetch` is still maintained, and said so. It also
+missed one: `fetchMock.restore()`, which no longer exists.
+
+Two more tutorials, checked the same day:
+
+- [React Router 5 quick start](https://github.com/remix-run/react-router/blob/v5.2.0/packages/react-router-dom/docs/guides/quick-start.md),
+  8 seconds, 4 flagged: `Switch` and `useRouteMatch` no longer exist, and `create-react-app` and
+  `react-router-dom` are being left behind.
+- [How to GraphQL, React and Apollo](https://github.com/howtographql/howtographql/blob/master/content/frontend/react-apollo/1-getting-started.md),
+  27 seconds, 4 flagged: `ApolloProvider` moved, `ReactDOM.render` was removed, and
+  `createHttpLink` and `create-react-app` are deprecated.
 
 ## What it says about each step
 
@@ -33,14 +43,17 @@ It could not settle one step, the default import of `redux-thunk`, and said so. 
 ## How it avoids making things up
 
 1. The model lists the steps. Code drops any step that is not quoted from the tutorial.
-2. The model picks a project, files and search terms. Code fetches the real files from npm or
-   GitHub, along with the deprecation notice of the package.
+2. Code gathers the evidence, without the model: the npm entry of the package, official warnings
+   (`@deprecated` comments, notices in the README), upgrade notes, and the lines that mention the
+   function. When it can read the complete list of what the package exports, it compares the names
+   that the step imports with that list.
 3. The model gives a verdict with a quote. Code rejects the verdict when the quote is not in the
-   passage, or when an alert quotes a sentence that does not say the step is outdated. It then
-   looks elsewhere, up to three times, and otherwise answers "cannot be verified".
-4. When a step still works, code looks for official warnings about it: the npm deprecation notice,
-   `@deprecated` comments on the function in the types, and warnings in the README. The model must
-   judge them before the step can be called fine. This check covers npm packages only.
+   evidence, when an alert quotes a sentence that does not say the step is outdated, or when an
+   alert says that something is gone although the package still exports it.
+4. If the evidence does not settle the step, the model may ask for one more source. Otherwise the
+   answer is "cannot be verified".
+
+The checks that code makes before the model answers cover npm packages only.
 
 A verified quote proves the text exists. It does not prove the model read it correctly, so a
 person must confirm each flagged step.
@@ -56,6 +69,9 @@ OpenAI chat completions format. Set the first three variables listed in `.env.ex
 uv sync
 uv run stalesteps https://example.org/some-tutorial
 ```
+
+Eight steps are checked at the same time. If your plan limits the calls per minute, set
+`STALESTEPS_LLM_CALLS_PER_MINUTE`, so that calls wait instead of being refused.
 
 A Markdown file works too. Add `--json` for the full report, including each step of the agent.
 
@@ -113,16 +129,20 @@ Results with `gemini-3.1-flash-lite`, recorded in `evals/scores/`:
 | Steps | Right answers | False alerts |
 | --- | --- | --- |
 | `cases.json`, first version (22 December 2026) | 22 of 33 | 0 |
-| `cases.json`, current version (24 December 2026) | 29 of 33 | 0 |
+| `cases.json`, current version (25 December) | 29 of 33 | 0 |
 | `unseen.json`, first run, on steps never used before (22 December) | **9 of 13** | 0 |
-| `unseen.json`, current version (24 December) | 10 of 13 | 0 |
+| `unseen.json`, current version (25 December) | 11 of 13 | 0 |
+| `fresh.json`, first run, on steps never used before (24 December) | **17 of 20** | 0 |
+| `fresh.json`, current version (25 December) | 18 of 20 | 0 |
 
-The agent was changed by looking at `cases.json`, so 29 of 33 flatters it. The first run on
-`unseen.json` is the fairest figure. It then led to a fix, so those steps are no longer unseen.
-These sets are small: one step is worth 3 to 8 points.
+The first runs, in bold, are the fair figures: the agent was changed after looking at the other
+results. The expected answers of `fresh.json` were written before its first run, and the quotes
+that prove them were added after it. Its 20 steps come from other tutorials. Only one of its packages had been used before. These sets are small: one
+step is worth 3 to 8 points.
 
-All 7 current mistakes are abstentions: the agent answered "cannot be verified" when an answer
-existed. Five of them are outdated steps that it did not flag.
+The current version makes 8 mistakes. Six are outdated steps that it did not flag, one is a step
+that still works and that it could not confirm, and one is a wrong "still works": it says that
+Travis CI is free for open source, which its source does not say.
 
 These scores cover the search and the verdict, not the reading of the tutorial. That has its own
 score: how many of the annotated steps the agent finds by itself in a whole tutorial.
@@ -131,12 +151,12 @@ score: how many of the annotated steps the agent finds by itself in a whole tuto
 uv run stalesteps-eval evals/cases-extraction.json --extraction
 ```
 
-On 17 tutorials, it finds 30 of 36 (23 December). It checks at most 15 steps per tutorial.
+On 17 tutorials, it finds 31 of 36 (25 December). It checks at most 15 steps per tutorial.
 
 ## What the traces changed
 
-Two traces in Future AGI, both of the Redux chapter above, showed mistakes that the scores could
-not see.
+Traces in Future AGI, all of the Redux chapter above, showed problems that the scores could not
+see.
 
 1. **The agent listed only install commands.** Its claims, such as "the package must be installed",
    are always true, so it flagged nothing. It now reads the code too: it finds 30 of 36 annotated
@@ -146,7 +166,12 @@ not see.
    export them, but their types call both deprecated. Code now looks for official warnings before a
    step can be called fine.
 
-Alerts on that chapter went from 0, to 1 after the first fix, to 4 after the second.
+3. **A review took 475 seconds.** The trace showed 40 model calls, one after the other, and 7 of them
+   took more than half of the time. Code now gathers the evidence first, steps are checked in
+   parallel, and a call that hangs is sent again sooner. The same chapter takes 65 seconds.
+
+Alerts on that chapter went from 0, to 1 after the first fix, to 4 after the second. Comparing
+imports with the real exports brought the fifth.
 
 The first trace, with its 6 checked steps and no alert:
 
