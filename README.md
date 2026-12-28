@@ -60,13 +60,33 @@ person must confirm each flagged step.
 
 StaleSteps never runs the tutorial. It can miss a step that fails for another reason.
 
+## It finishes what it started
+
+[Omega](https://github.com/future-agi/omega), the open-source agent framework of Future AGI, runs
+each review. It lists the steps, starts eight checks at a time, and saves a checkpoint on disk after
+each check. The checks themselves are the Python functions described above.
+
+Stop StaleSteps in the middle of a review, even with `kill -9`, then start it again:
+
+- the page finds its review and finishes it, and "What the agent did" shows how many steps were
+  already checked
+- the command line finishes the review when you run the same command again
+
+A finished check is not done twice. A check that was cut starts over.
+
+We killed a real review of the Redux chapter after 3 of its 11 steps. It finished with the same 5
+alerts as a review without a stop. With a fake model, 24 reviews killed at random moments, up to 5
+times each, all ended with every step checked, in the right order.
+
 ## Run it
 
-You need Python 3.11+, [uv](https://docs.astral.sh/uv/), and a model endpoint that speaks the
-OpenAI chat completions format. Set the first three variables listed in `.env.example`, then:
+You need Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js 22.18+, and a model endpoint that
+speaks the OpenAI chat completions format. Set the first three variables listed in `.env.example`,
+then:
 
 ```
 uv sync
+npm --prefix omega ci
 uv run stalesteps https://example.org/some-tutorial
 ```
 
@@ -76,8 +96,6 @@ Eight steps are checked at the same time. If your plan limits the calls per minu
 A Markdown file works too. Add `--json` for the full report, including each step of the agent.
 
 ### In a browser
-
-You also need Node.js 22+ to build the page.
 
 ```
 npm --prefix web ci
@@ -105,7 +123,7 @@ For a self-hosted Future AGI, also set `FI_BASE_URL`.
 ## Test it
 
 ```
-uv run pytest            # no network, no key
+uv run pytest            # no network, no key; runs the real Omega, and kills it
 uv run pytest -m live    # reads the real npm registry; model answers are scripted
 ```
 

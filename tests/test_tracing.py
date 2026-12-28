@@ -2,6 +2,7 @@ import json
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -9,7 +10,11 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from stalesteps.agent import Agent
 from stalesteps.llm import ChatModel
-from stalesteps.models import Passage, Tutorial
+from stalesteps.models import Passage, Request
+from stalesteps.omega import Omega, save_request
+from stalesteps.tutorial import parse_markdown
+from stalesteps.web.app import create_app
+from stalesteps.web.store import Store
 
 ANSWERS = [
     {"instructions": [{"quote": "call client.stream()", "claim": "It streams", "package": "c"}]},
@@ -35,7 +40,7 @@ def exporter():
     return exporter
 
 
-def test_a_review_is_one_complete_trace(exporter):
+def test_a_review_is_one_complete_trace(exporter, tmp_path):
     queue = [json.dumps(answer) for answer in ANSWERS]
 
     def handle(request):
@@ -44,7 +49,9 @@ def test_a_review_is_one_complete_trace(exporter):
 
     client = httpx.Client(transport=httpx.MockTransport(handle))
     model = ChatModel(client, "https://llm.example", "m", "secret")
-    Agent(model, OnePassage()).review(Tutorial(title="T", text="Now call client.stream()."))
+    save_request(tmp_path / "review.json", Request(text="Now call client.stream()."))
+    omega = Omega(Agent(model, OnePassage()), lambda request: parse_markdown(request.text))
+    omega.review(tmp_path / "review.json")
 
     spans = exporter.get_finished_spans()
     kinds = sorted(span.attributes["gen_ai.span.kind"] for span in spans)
@@ -53,3 +60,10 @@ def test_a_review_is_one_complete_trace(exporter):
     [call, *_] = [span for span in spans if span.name == "ask model"]
     assert call.attributes["gen_ai.usage.input_tokens"] == 7
     assert "secret" not in "".join(span.to_json() for span in spans)
+
+
+def test_page_requests_are_not_traced(exporter, tmp_path):
+    exporter.clear()
+    with TestClient(create_app(Store(tmp_path / "test.db"), None, "No model.")) as client:
+        assert client.get("/api/settings").status_code == 200
+    assert exporter.get_finished_spans() == ()

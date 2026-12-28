@@ -76,18 +76,16 @@ class Store:
             db.execute("UPDATE reviews SET body = ? WHERE id = ?", (review.model_dump_json(), id))
             return review
 
-    def fail_interrupted(self) -> None:
-        """A review still running when the server starts will never finish."""
-
-        def fail(review: Review) -> None:
-            if review.status is Status.RUNNING:
-                review.status = Status.FAILED
-                review.error = "The server stopped during this review."
-
+    def interrupted(self) -> list[str]:
+        """The reviews that were still running when the last server stopped."""
         with closing(self._connect()) as db:
-            ids = [row[0] for row in db.execute("SELECT id FROM reviews").fetchall()]
-        for id in ids:
-            self.change(id, fail)
+            rows = db.execute("SELECT body FROM reviews ORDER BY created_at").fetchall()
+        reviews = [Review.model_validate_json(row[0]) for row in rows]
+        return [review.id for review in reviews if review.status is Status.RUNNING]
+
+    def file_of(self, id: str) -> Path:
+        """Where Omega saves the progress of a review until it ends."""
+        return self._path.with_name(f"{self._path.name}-unfinished") / f"{id}.json"
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self._path, timeout=10)

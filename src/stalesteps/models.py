@@ -22,6 +22,13 @@ class Tutorial(BaseModel):
     published_on: date | None = None
 
 
+class Request(BaseModel):
+    """What the person gave: the web address of a tutorial, or its text."""
+
+    url: str = ""
+    text: str = ""
+
+
 class Instruction(BaseModel):
     """Something the tutorial tells its reader to do. `quote` must appear in the tutorial."""
 
@@ -29,6 +36,12 @@ class Instruction(BaseModel):
     claim: str = Field(min_length=1)
     # The npm package the step depends on, or "" when there is none.
     package: str = ""
+
+
+class Plan(BaseModel):
+    checks: list[Instruction]
+    # Instructions dropped because their quote is not in the tutorial.
+    invented: list[Instruction]
 
 
 class Origin(StrEnum):

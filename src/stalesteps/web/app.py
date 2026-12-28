@@ -9,14 +9,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
-from stalesteps.agent import Agent
-from stalesteps.models import Report, Step, Tutorial
+from stalesteps.models import Report, Request, Step
+from stalesteps.omega import Interrupted, Omega, save_request
 from stalesteps.tutorial import MAX_LENGTH, parse_markdown
 from stalesteps.web.corrections import write_corrections
 from stalesteps.web.store import Opinion, Review, Status, Store
 
 
-class NewReview(BaseModel):
+class NewReview(Request):
     """A tutorial to check: either its web address or its text."""
 
     url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
@@ -53,25 +53,31 @@ class Corrections(BaseModel):
 
 def create_app(
     store: Store,
-    agent: Agent | None,
-    read: Callable[[str], Tutorial],
+    omega: Omega | None,
     problem: str | None = None,
     pages: Path | None = None,
 ) -> FastAPI:
-    """Build the server. Without an agent, past reviews stay readable but none can start."""
+    """Build the server. Without Omega, past reviews stay readable but none can start."""
     workers = ThreadPoolExecutor(max_workers=2)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        store.fail_interrupted()
+        for id in store.interrupted():
+            if omega is not None and store.file_of(id).exists():
+                workers.submit(_run, store, omega, id)
+            else:
+                store.change(id, _fail("The server stopped during this review."))
         yield
+        if omega is not None:
+            omega.stop()  # The next server goes on with the reviews that this one leaves.
         workers.shutdown(cancel_futures=True)
 
-    app = FastAPI(title="StaleSteps", lifespan=lifespan)
+    # The page asks for news every second: tracing each request would bury the reviews.
+    app = FastAPI(title="StaleSteps", lifespan=lifespan, telemetry={"tracing": False})
 
     @app.get("/api/settings")
     def settings() -> Settings:
-        return Settings(ready=agent is not None, problem=problem if agent is None else None)
+        return Settings(ready=omega is not None, problem=problem if omega is None else None)
 
     @app.get("/api/reviews")
     def reviews() -> list[Summary]:
@@ -79,17 +85,12 @@ def create_app(
 
     @app.post("/api/reviews", status_code=202)
     def start(new: NewReview) -> Review:
-        if agent is None:
+        if omega is None:
             raise HTTPException(503, problem or "No model is configured.")
         review = Review(title=new.url or parse_markdown(new.text).title)
+        save_request(store.file_of(review.id), new)
         store.add(review)
-        workers.submit(
-            _run,
-            store,
-            agent,
-            review.id,
-            lambda: read(new.url) if new.url else parse_markdown(new.text),
-        )
+        workers.submit(_run, store, omega, review.id)
         return review
 
     @app.get("/api/reviews/{id}")
@@ -117,32 +118,39 @@ def create_app(
     return app
 
 
-def _run(store: Store, agent: Agent, id: str, load: Callable[[], Tutorial]) -> None:
-    def save(edit: Callable[[Review], None]) -> None:
-        store.change(id, edit)
+def _run(store: Store, omega: Omega, id: str) -> None:
+    """Start a review, or finish one that was interrupted."""
 
     def on_step(step: Step) -> None:
-        save(lambda review: review.steps.append(step))
-
-    def finish(report: Report) -> Callable[[Review], None]:
         def edit(review: Review) -> None:
-            review.report, review.status = report, Status.DONE
+            review.steps.append(step)
+            if step.name == "read":
+                review.title = step.detail
 
-        return edit
-
-    def fail(message: str) -> Callable[[Review], None]:
-        def edit(review: Review) -> None:
-            review.error, review.status = message, Status.FAILED
-
-        return edit
+        store.change(id, edit)
 
     try:
-        tutorial = load()
-        save(lambda review: setattr(review, "title", tutorial.title))
-        save(finish(agent.review(tutorial, on_step)))
+        report = omega.review(store.file_of(id), on_step)
+    except Interrupted:
+        return
     except Exception as error:  # The page must learn about any failure, or it waits forever.
-        save(fail(f"The review failed: {error}"))
+        store.change(id, _fail(f"The review failed: {error}"))
         raise
+    store.change(id, _finish(report))
+
+
+def _finish(report: Report) -> Callable[[Review], None]:
+    def edit(review: Review) -> None:
+        review.report, review.status = report, Status.DONE
+
+    return edit
+
+
+def _fail(message: str) -> Callable[[Review], None]:
+    def edit(review: Review) -> None:
+        review.error, review.status = message, Status.FAILED
+
+    return edit
 
 
 def _or_404(review: Review | None) -> Review:

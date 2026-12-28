@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 import trafilatura
 
-from stalesteps.models import Tutorial
+from stalesteps.models import Request, Tutorial
 
 MAX_LENGTH = 200_000
 _MAX_BYTES = 5 * 1024 * 1024
@@ -16,6 +16,10 @@ _FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 class TutorialError(Exception):
     """The tutorial could not be read."""
+
+
+def read_request(client: httpx.Client, request: Request) -> Tutorial:
+    return read_tutorial(client, request.url) if request.url else parse_markdown(request.text)
 
 
 def read_tutorial(client: httpx.Client, url: str) -> Tutorial:

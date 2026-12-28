@@ -46,11 +46,15 @@ export interface Settings {
   problem: string | null
 }
 
+export class ServerDown extends Error {}
+
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new ServerDown('The server does not answer.')
   })
   if (!response.ok) {
     const answer = await response.json().catch(() => null)

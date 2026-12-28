@@ -7,9 +7,10 @@ import uvicorn
 
 from stalesteps.agent import Agent
 from stalesteps.llm import ChatModel, ModelError
+from stalesteps.omega import Omega, OmegaError
 from stalesteps.sources.all import all_sources
 from stalesteps.tracing import traces_sent
-from stalesteps.tutorial import read_tutorial
+from stalesteps.tutorial import read_request
 from stalesteps.web.app import create_app
 from stalesteps.web.store import Store
 
@@ -25,14 +26,15 @@ def main() -> None:
     args = parser.parse_args()
 
     with httpx.Client(timeout=60) as client, traces_sent():
-        agent, problem = None, None
+        omega, problem = None, None
         try:
             agent = Agent(ChatModel.from_env(client), all_sources(client))
-        except ModelError as error:
+            omega = Omega(agent, partial(read_request, client))
+        except (ModelError, OmegaError) as error:
             problem = str(error)
         # Local only: the server has no accounts, and each review spends model credits.
         uvicorn.run(
-            create_app(Store(args.data), agent, partial(read_tutorial, client), problem, _PAGES),
+            create_app(Store(args.data), omega, problem, _PAGES),
             host="127.0.0.1",
             port=args.port,
         )

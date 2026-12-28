@@ -1,4 +1,5 @@
 import time
+from threading import Event
 
 import pytest
 from fakes import ScriptedModel
@@ -6,8 +7,18 @@ from fastapi.testclient import TestClient
 
 from stalesteps.agent import Agent, Instructions
 from stalesteps.llm import ModelError
-from stalesteps.models import Instruction, Judgement, Lookup, Origin, Passage, Tutorial, Verdict
-from stalesteps.tutorial import TutorialError
+from stalesteps.models import (
+    Instruction,
+    Judgement,
+    Lookup,
+    Origin,
+    Passage,
+    Request,
+    Tutorial,
+    Verdict,
+)
+from stalesteps.omega import Omega, save_request
+from stalesteps.tutorial import TutorialError, parse_markdown
 from stalesteps.web.app import create_app
 from stalesteps.web.store import Review, Status, Store
 
@@ -24,14 +35,16 @@ def agent(*answers):
     return Agent(ScriptedModel(*answers), OnePassage())
 
 
-def read(url):
-    if url != URL:
+def read(request):
+    if request.text:
+        return parse_markdown(request.text)
+    if request.url != URL:
         raise TutorialError("This page does not exist.")
-    return Tutorial(title="Learn Alpha", text=TEXT, url=url)
+    return Tutorial(title="Learn Alpha", text=TEXT, url=request.url)
 
 
 def app(store, agent, problem=None):
-    return create_app(store, agent, read, problem)
+    return create_app(store, agent and Omega(agent, read), problem)
 
 
 def outdated():
@@ -50,7 +63,7 @@ def store(tmp_path):
 
 
 def finished(client, id):
-    for _ in range(200):
+    for _ in range(1000):
         review = client.get(f"/api/reviews/{id}").json()
         if review["status"] != "running":
             return review
@@ -66,6 +79,7 @@ def test_from_address_to_corrections(store):
         review = finished(client, started.json()["id"])
         assert review["title"] == "Learn Alpha"
         assert [step["name"] for step in review["steps"]] == [
+            "read",
             "extract",
             "plan",
             "search",
@@ -107,7 +121,31 @@ def test_a_review_needs_one_address_or_one_text(store):
             assert client.post("/api/reviews", json=body).status_code == 422
 
 
-def test_an_interrupted_review_is_closed_at_startup(store):
+def test_a_review_left_by_the_last_server_is_finished(store):
+    store.add(Review(id="old", title=URL))
+    save_request(store.file_of("old"), Request(url=URL))
+    with TestClient(app(store, outdated())) as client:
+        review = finished(client, "old")
+    assert review["status"] == "done" and review["title"] == "Learn Alpha"
+    assert not store.file_of("old").exists()
+
+
+def test_a_server_that_stops_leaves_its_review_open(store):
+    asked = Event()
+
+    class Slow:
+        def ask(self, instructions, content, answer):
+            asked.set()
+            Event().wait()
+
+    with TestClient(app(store, Agent(Slow(), OnePassage()))) as client:
+        id = client.post("/api/reviews", json={"text": TEXT}).json()["id"]
+        assert asked.wait(20)
+    assert store.get(id).status is Status.RUNNING
+    assert store.file_of(id).exists()
+
+
+def test_a_review_that_cannot_go_on_is_closed_at_startup(store):
     store.add(Review(id="old", title="T"))
     with TestClient(app(store, None)):
         assert store.get("old").status is Status.FAILED

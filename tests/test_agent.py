@@ -1,6 +1,6 @@
 import httpx
 import pytest
-from fakes import ScriptedModel
+from fakes import ScriptedModel, review
 
 from stalesteps.agent import Agent, Instructions
 from stalesteps.cli import render
@@ -52,7 +52,7 @@ def tutorial(fixture_text):
 
 def test_a_broken_source_never_produces_a_verdict(tutorial):
     model = ScriptedModel(Instructions(instructions=[REQUEST]), LOOKUP)
-    report = Agent(model, BrokenSource()).review(tutorial)
+    report = review(Agent(model, BrokenSource()), tutorial)
     assert [f.verdict for f in report.findings] == [Verdict.UNVERIFIABLE]
     assert "offline" in [step.detail for step in report.steps]
     assert "UNVERIFIABLE" in render(report)
@@ -98,7 +98,7 @@ def test_a_step_without_a_model_answer_does_not_stop_the_others(tutorial):
             return works(EXPORT)
 
     seen = []
-    report = Agent(OneFailure(), FakeSource()).review(tutorial, seen.append)
+    report = review(Agent(OneFailure(), FakeSource()), tutorial, seen.append)
     assert [f.instruction for f in report.findings] == [PACKAGE, other]
     assert [f.model_failed for f in report.findings] == [False, True]
     assert {step.about for step in seen} == {None, PACKAGE.quote, other.quote}
@@ -107,14 +107,14 @@ def test_a_step_without_a_model_answer_does_not_stop_the_others(tutorial):
 def test_an_invented_instruction_is_not_checked(tutorial):
     invented = Instruction(quote="npm install left-pad", claim="left-pad exists")
     model = ScriptedModel(Instructions(instructions=[invented]))
-    report = Agent(model, BrokenSource()).review(tutorial)
+    report = review(Agent(model, BrokenSource()), tutorial)
     assert report.findings == []
     assert report.invented == [invented]
 
 
 def test_extraction_failure_is_reported(tutorial):
     with pytest.raises(ModelError):
-        Agent(ScriptedModel(ModelError("no answer")), BrokenSource()).review(tutorial)
+        review(Agent(ScriptedModel(ModelError("no answer")), BrokenSource()), tutorial)
 
 
 @pytest.mark.live
@@ -131,7 +131,7 @@ def test_the_real_registry_shows_that_a_package_is_deprecated(tutorial):
         ),
     )
     with httpx.Client(timeout=60) as client:
-        report = Agent(model, NpmSource(client)).review(tutorial)
+        report = review(Agent(model, NpmSource(client)), tutorial)
     [finding] = report.findings
     assert finding.verdict is Verdict.DISCOURAGED
     assert finding.evidence.location == "npm registry entry"
