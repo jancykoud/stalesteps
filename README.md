@@ -1,11 +1,28 @@
+![StaleSteps: finds the outdated steps in a tutorial, and proves it](docs/banner.png)
+
 # StaleSteps
 
-You follow a tutorial, step 4 fails, and you do not know why. Often the tutorial is simply old:
-the function it uses was removed, or the package was abandoned. StaleSteps reads the tutorial,
-checks its steps against what the projects ship today, and shows the proof for every step it flags.
+**You follow a tutorial, step 4 fails, and you think it is your fault. Often the tutorial is simply
+old:** the function it uses was removed, or the package was abandoned.
+
+StaleSteps is an agent that reads a tutorial, checks its steps against what the projects ship today,
+and shows the proof for every step it flags. It is for people who learn from tutorials, and for the
+authors who keep them alive.
+
+| | |
+| --- | --- |
+| **It proves what it says** | Every alert comes with its evidence: a quote that code found in the project's own files, or the list of exports that code read. |
+| **It admits what it cannot settle** | Without enough evidence, the answer is "cannot be verified". |
+| **It finishes the job** | Kill it in the middle of a review, start it again: it goes on from the last checked step. |
+| **It is measured** | 17 of 20 right on the first run, on steps it had never seen, with no false alert. [All the scores, mistakes included](#score-it). |
+
+![A flagged step: on the left what the tutorial says, on the right what the project says today, with its source](docs/verdict.png)
 
 **Status:** early version. It checks JavaScript and TypeScript tutorials, using npm packages and
-files in public GitHub repositories. See [the scores](#score-it) before trusting it.
+files in public GitHub repositories.
+
+[Run it](#run-it) · [How it avoids making things up](#how-it-avoids-making-things-up) ·
+[Future AGI traces](#see-what-the-agent-did) · [Scores](#score-it)
 
 ## Example
 
@@ -53,6 +70,11 @@ Two more tutorials, checked the same day:
 4. If the evidence does not settle the step, the model may ask for one more source. Otherwise the
    answer is "cannot be verified".
 
+Here, in a Future AGI trace, the model quoted a line that is not in the source. Code refused it, and
+the agent had to try again:
+
+![Trace of a refused quote: the output says that the quoted evidence is not in the source](docs/caught-quote.png)
+
 The checks that code makes before the model answers cover npm packages only.
 
 A verified quote proves the text exists. It does not prove the model read it correctly, so a
@@ -73,6 +95,8 @@ Stop StaleSteps in the middle of a review, even with `kill -9`, then start it ag
 - the command line finishes the review when you run the same command again
 
 A finished check is not done twice. A check that was cut starts over.
+
+![The list of what the agent did, with the line: Resumed after a stop, 4 of 11 steps were already checked](docs/resumed.png)
 
 We killed a real review of the Redux chapter after 3 of its 11 steps. It finished with the same 5
 alerts as a review without a stop. With a fake model, 24 reviews killed at random moments, up to 5
