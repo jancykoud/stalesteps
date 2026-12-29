@@ -122,7 +122,8 @@ class NpmSource:
         wanted = imported_names(instruction.quote, name)
         if not is_module(manifest):
             wanted = [one for one in wanted if one != "default"]
-        called = called_names(instruction.quote, name)
+        # A command line tool can offer an object that it does not export: `jest.mock()`.
+        called = [] if manifest.get("bin") else called_names(instruction.quote, name)
         # Only the names of the claim: another step covers the others.
         words = set(re.findall(r"[\w$]+", instruction.claim))
         wanted, called = ([one for one in some if one in words] for some in (wanted, called))

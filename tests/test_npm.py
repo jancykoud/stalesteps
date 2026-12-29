@@ -158,3 +158,14 @@ def test_evidence_says_when_an_import_is_gone():
         quote="demo 2.0.0 does not export createStore.",
     )
     assert guard.check(STORE, judgement, [found.evidence(STORE)[0], check]).evidence == check
+
+
+def test_a_method_called_on_a_package_is_compared_with_its_exports():
+    types = {"index.d.ts": b"export declare function configure(): void;"}
+    step = Instruction(
+        quote="demo.mock('../request');", claim="demo has a mock method.", package="demo"
+    )
+    [_, check] = source(types).evidence(step)
+    assert check.text.startswith("demo 2.0.0 does not export mock.")
+    # The object that a command line tool gives to the files it runs is not one of its exports.
+    [_] = source(types, bin={"demo": "bin/demo.js"}).evidence(step)
